@@ -9724,7 +9724,15 @@
                 let mainInst = null;
                 async function mainUnload() {
                     const a = mainInst; mainInst = null;
-                    if (a) { try { (await a.p).ad.release(); } catch (_) {} }
+                    if (!a) return;
+                    try {
+                        const { ad, eng } = await a.p;
+                        await ad.release();
+                        // each load gets its own ORT instance and GPU device; releasing sessions alone leaves the
+                        // device's cached buffers (lazyRelease) holding GBs of shared memory, so close the device too
+                        const d = await eng.ort.env.webgpu.device;
+                        if (d && d.destroy) d.destroy();
+                    } catch (_) {}
                 }
                 const adUnload = mainUnload;
                 async function mainLoad(id, lowMemory, onStatus) {
@@ -9777,7 +9785,7 @@
                                 onStatus && onStatus('The GPU returned invalid numbers; retrying this step…');
                             }
                         };
-                        return { ad };
+                        return { ad, eng };
                     })();
                     mainInst = { id, lowMemory, p };
                     p.catch(() => { if (mainInst && mainInst.p === p) mainInst = null; });
@@ -9901,7 +9909,8 @@
                         const lat = await vaeEncode(o.init, M.width, M.height);
                         const sched = new AD.EulerScheduler(M.scheduler);
                         sched.setTimesteps(steps);
-                        const strength = Math.min(1, Math.max(0.1, o.strength ?? 0.75));
+                        const anchor = o.anchor !== false;
+                        const strength = Math.min(1, Math.max(0.1, o.strength ?? 0.85));
                         const start = Math.min(steps - 1, steps - Math.max(1, Math.round(steps * strength)));
                         const noise = rng(seed)(per), x = new Float32Array(per), one = 4 * h * w, s0 = sched.sigmas[start];
                         for (let f = 0; f < F; f++) for (let i = 0; i < one; i++) x[f * one + i] = lat[i] + noise[f * one + i] * s0;
@@ -9920,6 +9929,17 @@
                                 for (let k = 0; k < per; k++) eps[k] = eu[k] + guidance * (ec[k] - eu[k]);
                             }
                             sched.step(i, eps, x);
+                            // Anchor the opening frames to the picture: after every step, put the source (noised to
+                            // the next step's level) back into frame 0, and partly into frames 1-2. The motion module
+                            // then carries the picture forward through time, so the other frames can move freely
+                            // instead of all being the same partly-noised copy of the picture.
+                            if (anchor && i < steps - 1) {
+                                const sn = sched.sigmas[i + 1];
+                                for (const [f, wt] of [[0, 1], [1, 0.5], [2, 0.25]]) {
+                                    if (f >= F) break;
+                                    for (let k = 0, o0 = f * one; k < one; k++) x[o0 + k] = (1 - wt) * x[o0 + k] + wt * (lat[k] + noise[k] * sn);
+                                }
+                            }
                             onStep({ step: i - start + 1, total });
                         }
                         frames = await ad.decode(x, { signal: o.signal, onFrame: ({ frame, total: n }) => say(null, `Decoding frame ${frame} / ${n}…`) });
