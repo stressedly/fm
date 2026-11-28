@@ -1011,6 +1011,22 @@
                 z-index: 0;
             }
 
+            /* Backdrop blur over a playing video is redone every frame; use a plain tint there */
+            .battle-image-container:has(> video) { background: center / cover no-repeat var(--sunken); }
+            .battle-card:has(video.battle-image) .battle-rating,
+            .multi-battle-card:has(> video) .multi-rating,
+            .tagfare-image-wrap:has(> video) .tagfare-tag-count,
+            .image-preview-overlay:has(video#imagePreviewImg) :is(.image-preview-glass-bottom, .image-preview-nav, .image-preview-close, .image-preview-ai) {
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+            }
+            .battle-card:has(video.battle-image) .battle-rating,
+            .multi-battle-card:has(> video) .multi-rating,
+            .tagfare-image-wrap:has(> video) .tagfare-tag-count,
+            .image-preview-overlay:has(video#imagePreviewImg) :is(.image-preview-glass-bottom, .image-preview-nav, .image-preview-close, .image-preview-ai):not(:hover) {
+                background-color: rgba(14, 12, 22, 0.8);
+            }
+
             .battle-image {
                 position: relative;
                 width: 100%;
@@ -1185,8 +1201,8 @@
                 justify-content: center;
             }
             .tagfare-image-wrap img, .tagfare-image-wrap video {
-                max-width: 100%;
-                max-height: 100%;
+                width: 100%;
+                height: 100%;
                 object-fit: contain;
             }
             .tagfare-tag-count {
@@ -2759,6 +2775,18 @@
             .as-paint canvas { max-width: 100%; max-height: calc(94vh - 300px); display: block; }
             #asPaintMask { position: absolute; inset: 0; width: 100%; height: 100%; cursor: none; touch-action: none; }
             .as-cursor { position: absolute; display: none; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6); pointer-events: none; }
+            .as-crop { position: relative; display: inline-block; max-width: 100%; margin: 10px; line-height: 0; overflow: hidden; touch-action: none; user-select: none; cursor: crosshair; }
+            .as-crop:focus { outline: none; }
+            .as-crop img { display: block; max-width: 100%; max-height: calc(94vh - 300px); pointer-events: none; }
+            .as-crop-box { position: absolute; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.58); outline: 1px solid rgba(255, 255, 255, 0.9); cursor: move; }
+            .as-crop-box::before, .as-crop-box::after { content: ''; position: absolute; pointer-events: none; border: 0 solid rgba(255, 255, 255, 0.35); }
+            .as-crop-box::before { left: 33.333%; right: 33.333%; top: 0; bottom: 0; border-left-width: 1px; border-right-width: 1px; }
+            .as-crop-box::after { top: 33.333%; bottom: 33.333%; left: 0; right: 0; border-top-width: 1px; border-bottom-width: 1px; }
+            .as-crop-h { position: absolute; width: 14px; height: 14px; background: #fff; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5); z-index: 1; }
+            .as-crop-h[data-h="nw"], .as-crop-h[data-h="se"] { cursor: nwse-resize; } .as-crop-h[data-h="ne"], .as-crop-h[data-h="sw"] { cursor: nesw-resize; }
+            .as-crop-h[data-h="n"], .as-crop-h[data-h="s"] { cursor: ns-resize; } .as-crop-h[data-h="e"], .as-crop-h[data-h="w"] { cursor: ew-resize; }
+            .as-crop-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+            .as-crop-nums input { width: 100%; box-sizing: border-box; }
             .as-px { max-width: 100%; max-height: calc(94vh - 260px); border-radius: var(--r-sm); }
             .as-prog .at-progress > div.indef { width: 30% !important; animation: asIndef 1.2s ease-in-out infinite; }
             @keyframes asIndef { 0% { transform: translateX(-100%); } 100% { transform: translateX(340%); } }
@@ -2767,9 +2795,11 @@
             .as-picker { position: absolute; inset: 0; z-index: 5; background: var(--surface-pop); border-radius: var(--r-xl); padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; }
             .as-picker-head { display: flex; gap: 12px; align-items: center; }
             .as-picker-head input { flex: 1; font-size: 1.05em; }
-            .as-pick-grid { overflow-y: auto; flex: 1; align-content: start; }
-            .as-pick-grid .at-card { aspect-ratio: 1; }
-            .as-pick-grid .at-card img, .as-pick-grid .at-card video { width: 100%; height: 100%; object-fit: cover; display: block; }
+            /* max-content rows: the cards are overflow:hidden, so their automatic minimum height is 0 and plain
+               auto rows get squeezed to fit this fixed-height grid instead of scrolling (tiles then overlap). */
+            .as-pick-grid { overflow-y: auto; flex: 1; min-height: 0; align-content: start; grid-auto-rows: max-content; }
+            .as-pick-grid .at-card img, .as-pick-grid .at-card video { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: contain; display: block; transition: transform 0.35s var(--ease); transform-origin: center; }
+            .as-pick-grid .at-card:hover img, .as-pick-grid .at-card:hover video { transform: scale(1.12); }
             .as-models { width: 100%; align-self: stretch; padding: 16px 18px; box-sizing: border-box; overflow-y: auto; font-size: 0.86em; }
             .as-models table { width: 100%; border-collapse: collapse; margin: 12px 0; }
             .as-models th { text-align: left; color: var(--text-3); font-weight: 600; font-size: 0.86em; padding: 6px 8px; border-bottom: 1px solid var(--line-2); }
@@ -2783,8 +2813,10 @@
             .as-pill { display: inline-block; padding: 1px 7px; border-radius: var(--r-pill); background: var(--accent-wash-2); color: var(--violet); font-size: 0.78em; font-weight: 700; }
             #aiStudioModal[data-tool="models"] .as-side { display: none; }
             #aiStudioModal[data-tool="models"] .as-body { grid-template-columns: 1fr; }
-            .image-preview-ai { position: absolute; top: 18px; right: 70px; z-index: 10; height: 42px; padding: 0 16px; border-radius: var(--r-pill); background: rgba(14, 12, 22, 0.45); border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #fff; font-size: 0.86em; font-weight: 700; box-shadow: none; }
+            .image-preview-tools { position: absolute; top: 18px; right: 70px; z-index: 10; display: flex; gap: 8px; }
+            .image-preview-ai { height: 42px; padding: 0 16px; border-radius: var(--r-pill); background: rgba(14, 12, 22, 0.45); border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #fff; font-size: 0.86em; font-weight: 700; box-shadow: none; }
             .image-preview-ai:hover { background: rgba(255, 255, 255, 0.14); }
+            .image-preview-ai.hidden { display: none; }
             @media (max-width: 860px) {
                 .as-body { grid-template-columns: 1fr; }
                 .as-side { max-height: none; }
@@ -3643,6 +3675,7 @@
                     <div class="panel-head">
                         <h2>Gallery <span class="jp">ギャラリー</span></h2>
                         <div class="panel-actions">
+                            <button class="chip-btn" onclick="fixChoppyVideos()" title="Find videos with dropped frames and rebuild them at a smooth 30 fps (frame interpolation)">Fix Choppy Videos</button>
                             <button class="chip-btn" onclick="findDuplicateVideos()" title="Find videos that look like copies of each other, then review each group before deleting">Duplicate Videos</button>
                             <button class="chip-btn" onclick="findDuplicateImages()" title="Find images that look like copies of each other, then review each group before deleting">Duplicate Images</button>
                             <button class="chip-btn" onclick="showTierListView()">Tier List</button>
@@ -3947,6 +3980,8 @@
                 </div>
                 <div class="at-modes as-tabs" id="asTabs" role="tablist">
                     <button data-tool="create" onclick="aiStudioTool('create')">Create</button>
+                    <button data-tool="animate" onclick="aiStudioTool('animate')">Animate</button>
+                    <button data-tool="crop" onclick="aiStudioTool('crop')">Crop</button>
                     <button data-tool="upscale" onclick="aiStudioTool('upscale')">Upscale &amp; clean</button>
                     <button data-tool="erase" onclick="aiStudioTool('erase')">Erase objects</button>
                     <button data-tool="anime" onclick="aiStudioTool('anime')">Anime style</button>
@@ -3970,6 +4005,7 @@
                         <div class="as-controls" id="asControls"></div>
                         <button class="at-primary as-run" id="asRun" onclick="aiStudioRun()" disabled>Run</button>
                         <input type="file" id="asFileInput" multiple style="display:none" onchange="aiStudioFilesPicked(this)">
+                        <input type="file" id="asAdFolder" webkitdirectory multiple style="display:none" onchange="aiStudioAdImport(this)">
                     </aside>
                     <section class="as-stage">
                         <div class="as-view" id="asView"></div>
@@ -4008,6 +4044,17 @@
             </div>
         </div>
 
+        <!-- Choppy video repair -->
+        <div class="modal" id="choppyModal">
+            <div class="modal-content dupv-content" style="max-width:560px;">
+                <h3>Fix Choppy Videos</h3>
+                <p id="choppyMsg" style="text-align:center;">Preparing…</p>
+                <div class="dupv-progress"><div id="choppyBar" style="height:100%;width:0;background:var(--grad);border-radius:inherit;transition:width 0.25s var(--ease);"></div></div>
+                <p id="choppySub" style="text-align:center;font-size:0.8em;opacity:0.6;"></p>
+                <div class="modal-buttons" id="choppyButtons"></div>
+            </div>
+        </div>
+
         <!-- Pack detail overlay -->
         <div class="pack-detail-overlay" id="packDetailOverlay">
             <div class="pack-detail-header">
@@ -4028,7 +4075,10 @@
         <div class="image-preview-overlay" id="imagePreviewOverlay">
             <div class="image-preview-bg" id="imagePreviewBg"></div>
             <button class="image-preview-close" id="imagePreviewClose">&times;</button>
-            <button class="image-preview-ai" onclick="event.stopPropagation(); openAiStudioFromPreview()" title="Upscale, erase, restyle, animate…">✨ AI edit</button>
+            <div class="image-preview-tools">
+                <button class="image-preview-ai" id="imagePreviewCrop" onclick="event.stopPropagation(); openAiStudioFromPreview('crop')" title="Crop this image">✂ Crop</button>
+                <button class="image-preview-ai" onclick="event.stopPropagation(); openAiStudioFromPreview()" title="Upscale, erase, restyle, animate…">✨ AI edit</button>
+            </div>
             <button class="image-preview-nav prev" id="imagePreviewPrev">&#10094;</button>
             <button class="image-preview-nav next" id="imagePreviewNext">&#10095;</button>
             <div class="image-preview-stage" id="imagePreviewStage">
@@ -5658,9 +5708,28 @@
             // (no atob re-conversion) so videos appear instantly.
             const _videoBlobCache = new Map();
 
+            const _videoBlobPending = new Map();   // id → Promise<blob url> while converting
+
             function _evictVideoBlobCache(imageId) {
+                _videoBlobPending.delete(imageId);
                 const blobUrl = _videoBlobCache.get(imageId);
                 if (blobUrl) { URL.revokeObjectURL(blobUrl); _videoBlobCache.delete(imageId); }
+            }
+
+            // fetch() decodes the base64 off the main thread, so a big video no longer
+            // freezes playback of the ones already on screen while it converts.
+            function _videoBlobUrlAsync(data, id) {
+                if (id != null && _videoBlobPending.has(id)) return _videoBlobPending.get(id);
+                const p = fetch(data).then(r => r.blob()).then(b => URL.createObjectURL(b)).catch(() => _videoDataUrlToBlobUrl(data));
+                if (id != null) {
+                    _videoBlobPending.set(id, p);
+                    p.then(url => {
+                        if (_videoBlobPending.get(id) !== p) return;   // evicted meanwhile
+                        _videoBlobPending.delete(id);
+                        if (url !== data) _videoBlobCache.set(id, url);
+                    });
+                }
+                return p;
             }
 
             // Helper: set src on an element, replacing <img> with <video> when needed.
@@ -5685,14 +5754,14 @@
                     // and a mismatch would convert (and leak) the same video twice.
                     const rawId = imageId != null ? imageId : (el.dataset.imageId || vid.dataset.imageId);
                     const id = rawId != null && rawId !== '' ? Number(rawId) : null;
-                    let blobUrl;
                     if (id != null && _videoBlobCache.has(id)) {
-                        blobUrl = _videoBlobCache.get(id);
-                    } else {
-                        blobUrl = _videoDataUrlToBlobUrl(data);
-                        if (id != null && blobUrl !== data) _videoBlobCache.set(id, blobUrl);
+                        vid._mediaToken = null;
+                        vid.src = _videoBlobCache.get(id);
+                        return vid;
                     }
-                    vid.src = blobUrl;
+                    // the element may be given another source (or unloaded) before this resolves
+                    const token = vid._mediaToken = {};
+                    _videoBlobUrlAsync(data, id).then(url => { if (vid._mediaToken === token) { vid._mediaToken = null; vid.src = url; } });
                     return vid;
                 } else {
                     el.src = data;
@@ -6065,6 +6134,7 @@
                     ['.at-card > img, .at-card > video', 'self'],
                     ['.dupv-card > img, .dupv-card > video', 'self'],
                     ['.tagfare-image-wrap > img, .tagfare-image-wrap > video', '.tagfare-image-wrap'],
+                    ['.battle-image-container > video.battle-image', '.battle-image-container'],
                 ];
                 const SEL = TARGETS.map(t => t[0]).join(', ');
 
@@ -6191,6 +6261,7 @@
                             const el = entry.target;
                             o.unload.unobserve(el);
                             o.play.unobserve(el);
+                            el._mediaToken = null;
                             el.removeAttribute('src');
                             el.load();
                             el.dataset.lazy = 'pending';
@@ -6432,8 +6503,51 @@
                 });
             }
 
-            // Convert a video file to WebM using MediaRecorder + canvas capture (VP9/VP8, high quality)
-            async function videoToWebM(file, { onProgress = null } = {}) {
+            // Convert a video file to WebM, frame by frame. Every decoded frame is encoded with its
+            // own source timestamp (WebCodecs), so a slow PC or a background tab only makes the
+            // import slower, never drops frames, and the file gets a proper duration + cues.
+            async function videoToWebM(file, opts = {}) {
+                if (typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined') {
+                    try { return await _videoToWebMFrames(file, opts); }
+                    catch (e) { console.warn('[import] frame-exact video convert failed, using realtime capture:', e); }
+                }
+                return _videoToWebMRealtime(file, opts);
+            }
+
+            async function _videoToWebMFrames(file, { onProgress = null } = {}) {
+                let info = null, enc = null, lastTs = -1, firstTs = null, count = 0;
+                const it = AiStudio.videoFrames(file, { maxSide: 720, onInfo: i => { info = i; } });
+                try {
+                    for await (const fr of it) {
+                        if (firstTs === null) firstTs = fr.ts;
+                        const ts = fr.ts - firstTs;
+                        if (ts <= lastTs) continue;   // never hand the encoder a repeated/backwards time
+                        if (!enc) {
+                            const fps = info.count > 1 && info.duration > 0 ? (info.count - 1) / info.duration : 30;
+                            enc = await AiStudio.makeEncoder(info.w, info.h, Math.max(1, Math.min(120, Math.round(fps))));
+                        }
+                        await enc.add(fr.canvas, ts);
+                        lastTs = ts; count++;
+                        if (onProgress && info.duration > 0) onProgress(Math.min(1000, Math.round(ts / 1e6 / info.duration * 1000)), 1000);
+                    }
+                    if (!enc || count < 1) throw new Error('No frames could be read from this video');
+                    const blob = await enc.finish();
+                    enc = null;
+                    const dataUrl = await new Promise((res, rej) => {
+                        const reader = new FileReader();
+                        reader.onload = () => res(reader.result);
+                        reader.onerror = rej;
+                        reader.readAsDataURL(blob);
+                    });
+                    return { dataUrl, width: info.w, height: info.h, type: 'video' };
+                } finally {
+                    if (enc) enc.abort();
+                }
+            }
+
+            // Fallback for browsers without WebCodecs: play in real time and record a canvas.
+            // Drops frames whenever the page can't keep up, so only used when the above can't run.
+            async function _videoToWebMRealtime(file, { onProgress = null } = {}) {
                 const objUrl = URL.createObjectURL(file);
                 try {
                     const video = document.createElement('video');
@@ -7414,7 +7528,7 @@
                     rife: f('rife', 'rife49_ensemble_True_scale_1_sim.onnx', 21458882),
                     depth: f('depth', 'onnx/model_quantized.onnx', 27258801),
                     turboTe: f('turbo', 'text_encoder/model.onnx', 681393168),
-                    turboUnet: f('turbo', 'unet/model.onnx', 1733430199),
+                    turboUnet: Object.assign(f('turbo', 'unet/model.onnx', 1733430199), { split: true }),
                     turboVaeD: f('turbo', 'vae_decoder/model.onnx', 99094314),
                     turboVaeE: f('turbo', 'vae_encoder/model.onnx', 68430468),
                     ds8Te: f('ds8', 'Dreamshaper8-fp16_onnx/text_encoder/model.onnx', 246537609),
@@ -7434,17 +7548,19 @@
                     up6b:    { name: 'Upscaler · anime (Real-ESRGAN x4plus anime 6B)', files: ['up6b'] },
                     upx4:    { name: 'Upscaler · photo (Real-ESRGAN general x4v3)', files: ['upx4'] },
                     upav3:   { name: 'Upscaler · anime, fast (Real-ESRGAN animevideo v3)', files: ['upav3'] },
-                    migan:   { name: 'Object eraser (MI-GAN)', files: ['migan'] },
-                    hayao:   { name: 'Anime style · Hayao (AnimeGANv2)', files: ['hayao'] },
-                    shinkai: { name: 'Anime style · Shinkai (AnimeGANv2)', files: ['shinkai'] },
-                    paprika: { name: 'Anime style · Paprika (AnimeGANv2)', files: ['paprika'] },
-                    v3face:  { name: 'Anime style · JP face (AnimeGANv3)', files: ['v3face'] },
-                    paint:   { name: 'Anime style · Face paint 512 (AnimeGANv2)', files: ['paint'] },
-                    rife:    { name: 'Frame interpolation (RIFE 4.9)', files: ['rife'] },
-                    depth:   { name: 'Depth (Depth Anything V2 small)', files: ['depth'] },
+                    // cpuOnly: these crash or fail on ORT's WebGPU backend (seen on Iris Xe), and are quick on the CPU
+                    migan:   { name: 'Object eraser (MI-GAN)', files: ['migan'], cpuOnly: true },
+                    hayao:   { name: 'Anime style · Hayao (AnimeGANv2)', files: ['hayao'], cpuOnly: true },
+                    shinkai: { name: 'Anime style · Shinkai (AnimeGANv2)', files: ['shinkai'], cpuOnly: true },
+                    paprika: { name: 'Anime style · Paprika (AnimeGANv2)', files: ['paprika'], cpuOnly: true },
+                    v3face:  { name: 'Anime style · JP face (AnimeGANv3)', files: ['v3face'], cpuOnly: true },
+                    paint:   { name: 'Anime style · Face paint 512 (AnimeGANv2)', files: ['paint'], cpuOnly: true },
+                    rife:    { name: 'Frame interpolation (RIFE 4.9)', files: ['rife'], cpuOnly: true },   // GridSample isn't on ORT's WebGPU: GPU is slower
+                    depth:   { name: 'Depth (Depth Anything V2 small)', files: ['depth'], cpuOnly: true },   // int8: faster and exact on the CPU
                     turbo:   { name: 'SD-Turbo · fast, general', files: ['turboTe', 'turboUnet', 'turboVaeD', 'turboVaeE'], sd: true, gpuOnly: true },
                     ds8:     { name: 'DreamShaper 8 · realistic (SD 1.5)', files: ['ds8Te', 'ds8Unet', 'ds8UnetW', 'ds8VaeD', 'ds8VaeDW', 'ds8VaeE'], sd: true, gpuOnly: true },
                     aa:      { name: 'Anime Anything v10 · anime (SD 1.5)', files: ['aaTe', 'aaUnet', 'aaUnetW', 'aaVaeD', 'aaVaeE'], sd: true, gpuOnly: true },
+                    vaeEnc:  { name: 'Image encoder for Animate (SD 1.5 VAE)', files: ['aaVaeE'] },
                 };
                 // How each SD model is driven
                 const SD = {
@@ -7478,7 +7594,7 @@
                 }
                 async function anyInstalled() {
                     for (const m in MODELS) for (const k of MODELS[m].files) if (await fileHas(k)) return true;
-                    return false;
+                    return !!(await adManifest().catch(() => null));
                 }
                 let dlAbort = null;
                 // Streams each file into a Blob in slices (no single huge buffer), then stores it.
@@ -7526,7 +7642,10 @@
                 }
                 async function removeModel(model) {
                     await stopAll();
-                    await C.idb('assets', 'readwrite', s => { MODELS[model].files.forEach(k => s.delete(fileKey(k))); });
+                    // keep files another installed model still uses (the VAE encoder is shared)
+                    const keep = new Set();
+                    for (const m in MODELS) if (m !== model && (await modelStatus(m)).installed) MODELS[m].files.forEach(k => keep.add(k));
+                    await C.idb('assets', 'readwrite', s => { MODELS[model].files.filter(k => !keep.has(k)).forEach(k => { s.delete(fileKey(k)); s.delete(extKey(k)); }); });
                 }
                 function fileList(model) {
                     return MODELS[model].files.map(k => ({ name: FILES[k].path, url: FILES[k].url, size: FILES[k].size }));
@@ -7557,19 +7676,184 @@
                         this.s = {}; this.meta = {};
                         return true;
                     }
-                    static async bytes(x) { return new Uint8Array(x instanceof Blob ? await x.arrayBuffer() : x); }
+                    // Big model Blobs are read in slices (with retries) straight into one buffer: a single 1.7 GB
+                    // read from IndexedDB can fail under memory pressure ("file could not be read")
+                    static async bytes(x) {
+                        if (!(x instanceof Blob)) return new Uint8Array(x);
+                        const out = new Uint8Array(x.size), step = 64 << 20;
+                        for (let o = 0; o < x.size; o += step) {
+                            for (let tries = 0; ; tries++) {
+                                try { out.set(new Uint8Array(await x.slice(o, Math.min(x.size, o + step)).arrayBuffer()), o); break; }
+                                catch (e) { if (tries >= 3) throw e; await new Promise(r => setTimeout(r, 300 * (tries + 1))); }
+                            }
+                        }
+                        return out;
+                    }
+                    // ONNX protobuf surgery (no library), for older SD exports (opset 14) whose LayerNorms are
+                    // spelled out in float64 with Pow: neither ORT's WebGPU nor its wasm CPU backend runs float64
+                    // or fp16 Pow. Rewrites Cast(→float64) to float32, float64 constants to float32, and
+                    // Pow(x, 2) to Mul(x, x). Returns the input unchanged if there's nothing to do.
+                    static pbFields(b, s, e) {
+                        const out = [];
+                        let p = s;
+                        const vi = () => { let r = 0, m = 1, x; do { x = b[p++]; r += (x & 127) * m; m *= 128; } while (x & 128); return r; };
+                        while (p < e) {
+                            const st = p, k = vi(), f = Math.floor(k / 8), wt = k & 7;
+                            let vs = p, ve;
+                            if (wt === 0) { vi(); ve = p; }
+                            else if (wt === 1) { p += 8; ve = p; }
+                            else if (wt === 5) { p += 4; ve = p; }
+                            else if (wt === 2) { const l = vi(); vs = p; p += l; ve = p; }
+                            else throw new Error('Unsupported protobuf wire type ' + wt);
+                            out.push({ f, wt, st, vs, ve });
+                        }
+                        return out;
+                    }
+                    static pbVarint(n) { const o = []; do { let x = n % 128; n = Math.floor(n / 128); if (n) x |= 128; o.push(x); } while (n); return o; }
+                    static pbLen(f, bytes) { const h = StudioEngine.pbVarint(f * 8 + 2).concat(StudioEngine.pbVarint(bytes.length)); const o = new Uint8Array(h.length + bytes.length); o.set(h); o.set(bytes, h.length); return o; }
+                    static pbInt(f, v) { return Uint8Array.from(StudioEngine.pbVarint(f * 8).concat(StudioEngine.pbVarint(v))); }
+                    static pbCat(parts) { let n = 0; for (const x of parts) n += x.length; const o = new Uint8Array(n); let p = 0; for (const x of parts) { o.set(x, p); p += x.length; } return o; }
+                    static patchPow(buf) {
+                        const SE = StudioEngine, F = SE.pbFields, dec = new TextDecoder(), enc = new TextEncoder();
+                        const top = F(buf, 0, buf.length), g = top.find(x => x.f === 7 && x.wt === 2);
+                        if (!g) return buf;
+                        const gf = F(buf, g.vs, g.ve), str = x => dec.decode(buf.subarray(x.vs, x.ve));
+                        const uv = x => { let p = x.vs, r = 0, m = 1, c; do { c = buf[p++]; r += (c & 127) * m; m *= 128; } while (c & 128); return r; };
+                        const dv = (o, n) => new DataView(buf.buffer, buf.byteOffset + o, n);
+                        // tensor → { dtype, values (Float64Array) } for small float tensors
+                        const tensorVals = (s, e) => {
+                            const tf = F(buf, s, e), dt = tf.find(x => x.f === 2), dtype = dt ? uv(dt) : 0;
+                            const raw = tf.find(x => x.f === 9);
+                            let vals = null;
+                            if (raw && dtype === 1) { vals = new Float64Array((raw.ve - raw.vs) / 4); for (let i = 0; i < vals.length; i++) vals[i] = dv(raw.vs + 4 * i, 4).getFloat32(0, true); }
+                            if (raw && dtype === 11) { vals = new Float64Array((raw.ve - raw.vs) / 8); for (let i = 0; i < vals.length; i++) vals[i] = dv(raw.vs + 8 * i, 8).getFloat64(0, true); }
+                            if (raw && dtype === 10 && raw.ve - raw.vs === 2) vals = Float64Array.of(buf[raw.vs] === 0 && buf[raw.vs + 1] === 0x40 ? 2 : NaN);
+                            if (!raw && dtype === 11) { const d = tf.filter(x => x.f === 10), a = []; for (const x of d) { if (x.wt === 1) a.push(dv(x.vs, 8).getFloat64(0, true)); else for (let o = x.vs; o < x.ve; o += 8) a.push(dv(o, 8).getFloat64(0, true)); } vals = Float64Array.from(a); }
+                            if (!raw && dtype === 1) { const d = tf.filter(x => x.f === 4), a = []; for (const x of d) { if (x.wt === 5) a.push(dv(x.vs, 4).getFloat32(0, true)); else for (let o = x.vs; o < x.ve; o += 4) a.push(dv(o, 4).getFloat32(0, true)); } vals = Float64Array.from(a); }
+                            return { tf, dtype, vals };
+                        };
+                        // float64 tensor → float32 tensor bytes
+                        const toF32 = (s, e) => {
+                            const { tf, vals } = tensorVals(s, e), parts = [];
+                            for (const y of tf) {
+                                if (y.f === 2) parts.push(SE.pbInt(2, 1));
+                                else if (y.f === 9 || y.f === 10) continue;
+                                else parts.push(buf.subarray(y.st, y.ve));
+                            }
+                            parts.push(SE.pbLen(9, new Uint8Array(Float32Array.from(vals).buffer)));
+                            return SE.pbCat(parts);
+                        };
+                        const two = new Set();
+                        for (const x of gf) if (x.f === 5 && x.wt === 2 && x.ve - x.vs < 256) {
+                            const t = tensorVals(x.vs, x.ve), nm = t.tf.find(y => y.f === 8);
+                            if (nm && t.vals && t.vals.length === 1 && t.vals[0] === 2) two.add(str(nm));
+                        }
+                        const nodes = gf.filter(x => x.f === 1 && x.wt === 2).map(x => ({ x, nf: F(buf, x.vs, x.ve) }));
+                        const opOf = nf => { const o = nf.find(y => y.f === 4); return o ? str(o) : ''; };
+                        for (const { nf } of nodes) if (opOf(nf) === 'Constant') {
+                            const out = nf.find(y => y.f === 2);
+                            for (const a of nf.filter(y => y.f === 5)) { const t = F(buf, a.vs, a.ve).find(y => y.f === 5); if (!t || !out) continue; const v = tensorVals(t.vs, t.ve); if (v.vals && v.vals.length === 1 && v.vals[0] === 2) two.add(str(out)); }
+                        }
+                        const patched = new Map();
+                        for (const { x, nf } of nodes) {
+                            const op = opOf(nf), ins = nf.filter(y => y.f === 1);
+                            let changed = false;
+                            const parts = nf.map(y => {
+                                if (op === 'Pow' && y.f === 1 && y === ins[1] && ins.length === 2 && two.has(str(ins[1]))) { changed = true; return SE.pbLen(1, buf.subarray(ins[0].vs, ins[0].ve)); }
+                                if (op === 'Pow' && y.f === 4 && ins.length === 2 && two.has(str(ins[1]))) { changed = true; return SE.pbLen(4, enc.encode('Mul')); }
+                                if (y.f === 5 && (op === 'Cast' || op === 'Constant')) {
+                                    const af = F(buf, y.vs, y.ve);
+                                    if (op === 'Cast') {
+                                        const iv = af.find(z => z.f === 3 && z.wt === 0);
+                                        if (iv && uv(iv) === 11) { changed = true; return SE.pbLen(5, SE.pbCat(af.map(z => z === iv ? SE.pbInt(3, 1) : buf.subarray(z.st, z.ve)))); }
+                                    } else {
+                                        const t = af.find(z => z.f === 5 && z.wt === 2);
+                                        if (t) { const dt = F(buf, t.vs, t.ve).find(z => z.f === 2); if (dt && uv(dt) === 11) { changed = true; return SE.pbLen(5, SE.pbCat(af.map(z => z === t ? SE.pbLen(5, toF32(t.vs, t.ve)) : buf.subarray(z.st, z.ve)))); } }
+                                    }
+                                }
+                                return buf.subarray(y.st, y.ve);
+                            });
+                            if (changed) patched.set(x, SE.pbCat(parts));
+                        }
+                        // float64 initializers (small ones) too
+                        for (const x of gf) if (x.f === 5 && x.wt === 2 && x.ve - x.vs < 4096) { const dt = F(buf, x.vs, x.ve).find(z => z.f === 2); if (dt && uv(dt) === 11) patched.set(x, toF32(x.vs, x.ve)); }
+                        if (!patched.size) return buf;
+                        const graph = SE.pbCat(gf.map(x => patched.has(x) ? SE.pbLen(x.f, patched.get(x)) : buf.subarray(x.st, x.ve)));
+                        return SE.pbCat(top.map(x => x === g ? SE.pbLen(7, graph) : buf.subarray(x.st, x.ve)));
+                    }
+                    // Run attention in float32 inside an fp16 model: ORT's WebGPU fp16 Softmax over long rows (5% error at
+                    // 6144 positions) and long activation×activation MatMuls (attn·V) are too imprecise on some GPUs (Intel
+                    // Iris Xe), which turned SD output into noise. Wraps every Softmax and every MatMul whose inputs are both
+                    // activations in Cast→float32 … CastLike(original type). Weights stay fp16. Needs opset ≥ 15 (CastLike).
+                    static patchAttnF32(buf, { matmul = false, castBack = false } = {}) {
+                        const SE = StudioEngine, F = SE.pbFields, dec = new TextDecoder(), enc = new TextEncoder();
+                        const top = F(buf, 0, buf.length), g = top.find(x => x.f === 7 && x.wt === 2);
+                        if (!g) return buf;
+                        let opset = 0;
+                        for (const x of top.filter(x => x.f === 8)) {
+                            const of = F(buf, x.vs, x.ve), dm = of.find(y => y.f === 1), v = of.find(y => y.f === 2);
+                            if ((!dm || dm.ve === dm.vs) && v) { let p = v.vs, r = 0, m = 1, c; do { c = buf[p++]; r += (c & 127) * m; m *= 128; } while (c & 128); opset = r; }
+                        }
+                        if (opset < 15) return buf;
+                        const gf = F(buf, g.vs, g.ve), str = x => dec.decode(buf.subarray(x.vs, x.ve));
+                        const inits = new Set();
+                        for (const x of gf) if (x.f === 5 && x.wt === 2) { const nm = F(buf, x.vs, x.ve).find(y => y.f === 8); if (nm) inits.add(str(nm)); }
+                        // already done at export time (Softmax fed by a Cast to float32)? then leave the model alone
+                        const castF32Out = new Set();
+                        for (const x of gf) if (x.f === 1 && x.wt === 2) {
+                            const nf = F(buf, x.vs, x.ve), op = nf.find(y => y.f === 4);
+                            if (!op || str(op) !== 'Cast') continue;
+                            for (const a of nf.filter(y => y.f === 5)) { const af = F(buf, a.vs, a.ve), iv = af.find(z => z.f === 3 && z.wt === 0); if (iv && buf[iv.vs] === 1) nf.filter(y => y.f === 2).forEach(o => castF32Out.add(str(o))); }
+                        }
+                        for (const x of gf) if (x.f === 1 && x.wt === 2) {
+                            const nf = F(buf, x.vs, x.ve), op = nf.find(y => y.f === 4), ins = nf.filter(y => y.f === 1);
+                            if (op && str(op) === 'Softmax' && ins[0] && castF32Out.has(str(ins[0]))) return buf;
+                            if (op && str(op) === 'MatMul' && ins.length === 2 && ins.every(y => castF32Out.has(str(y)))) return buf;
+                        }
+                        const S = t => enc.encode(t);
+                        const castNode = (inp, out, to, nm) => SE.pbCat([SE.pbLen(1, S(inp)), SE.pbLen(2, S(out)), SE.pbLen(3, S(nm)), SE.pbLen(4, S('Cast')),
+                            SE.pbLen(5, SE.pbCat([SE.pbLen(1, S('to')), SE.pbInt(3, to), SE.pbInt(20, 2)]))]);
+                        const parts = [];
+                        let n = 0;
+                        for (const x of gf) {
+                            if (!(x.f === 1 && x.wt === 2)) { parts.push(buf.subarray(x.st, x.ve)); continue; }
+                            const nf = F(buf, x.vs, x.ve), op = nf.find(y => y.f === 4), dm = nf.find(y => y.f === 7);
+                            const opName = op ? str(op) : '', ins = nf.filter(y => y.f === 1), outs = nf.filter(y => y.f === 2);
+                            const isAttn = (!dm || dm.ve === dm.vs) && outs.length === 1 && (
+                                (opName === 'Softmax' && ins.length === 1) ||
+                                (matmul && opName === 'MatMul' && ins.length === 2 && ins.every(y => !inits.has(str(y)))));
+                            if (!isAttn) { parts.push(buf.subarray(x.st, x.ve)); continue; }
+                            const id = `__f32_${n++}`, inNames = ins.map(str), outName = str(outs[0]);
+                            inNames.forEach((nm, i) => parts.push(SE.pbLen(1, castNode(nm, `${nm}${id}_${i}`, 1, `CastIn${id}_${i}`))));
+                            const body = nf.map(y => {
+                                if (y.f === 1) { const i = ins.indexOf(y); return SE.pbLen(1, S(`${inNames[i]}${id}_${i}`)); }
+                                if (y.f === 2) return SE.pbLen(2, S(outName + id));
+                                return buf.subarray(y.st, y.ve);
+                            });
+                            parts.push(SE.pbLen(1, SE.pbCat(body)));
+                            parts.push(SE.pbLen(1, castBack ? castNode(outName + id, outName, 10, `CastOut${id}`)
+                                : SE.pbCat([SE.pbLen(1, S(outName + id)), SE.pbLen(1, S(inNames[0])), SE.pbLen(2, S(outName)), SE.pbLen(3, S(`CastOut${id}`)), SE.pbLen(4, S('CastLike'))])));
+                        }
+                        if (!n) return buf;
+                        const graph = SE.pbCat(parts);
+                        return SE.pbCat(top.map(x => x === g ? SE.pbLen(7, graph) : buf.subarray(x.st, x.ve)));
+                    }
                     async load(name, model, eps, ext, opts) {
                         if (this.s[name]) return this.meta[name];
                         const o = Object.assign({ executionProviders: eps, graphOptimizationLevel: 'all' }, opts || {});
+                        const patch = o.patchPow; delete o.patchPow;
                         if (ext && ext.length) {
                             o.externalData = [];
                             for (const e of ext) o.externalData.push({ path: e.path, data: await StudioEngine.bytes(e.data) });
                         }
-                        const s = await this.ort.InferenceSession.create(await StudioEngine.bytes(model), o);
+                        let buf = await StudioEngine.bytes(model);
+                        if (patch) buf = StudioEngine.patchPow(buf);
+                        const s = await this.ort.InferenceSession.create(buf, o);
+                        buf = null; if (o.externalData) o.externalData.length = 0;
                         const types = {};
                         (s.inputMetadata || []).forEach(m => { if (m && m.isTensor) types[m.name] = m.type; });
                         this.s[name] = s;
-                        this.meta[name] = { inputs: s.inputNames.slice(), outputs: s.outputNames.slice(), types };
+                        this.meta[name] = { inputs: s.inputNames.slice(), outputs: s.outputNames.slice(), types, gpu: (eps || []).some(e => (e.name || e) === 'webgpu'), warm: false };
                         return this.meta[name];
                     }
                     async release(name) {
@@ -7622,6 +7906,13 @@
                         for (const k in feeds) {
                             const type = types[k] || 'float32';
                             f[k] = new T(type, StudioEngine.cast(feeds[k][0], type), feeds[k][1]);
+                        }
+                        // The first run of a fresh WebGPU session gives wrong numbers on some drivers (seen on
+                        // Intel Iris Xe / Mesa: ~60% error, then exact from the second run on). So run it twice.
+                        if (this.meta[name].gpu && !this.meta[name].warm) {
+                            const w = await s.run(f);
+                            for (const k in w) if (w[k].dispose) w[k].dispose();
+                            this.meta[name].warm = true;
                         }
                         const res = await s.run(f), out = {};
                         for (const k in res) {
@@ -7702,30 +7993,107 @@
                     slots.delete(key);
                     try { (await p).eng.stop(); } catch (_) {}
                 }
-                async function stopAll() { runners.clear(); sdLoaded = null; await Promise.all([...slots.keys()].map(stopSlot)); }
+                async function stopAll() { runners.clear(); sdLoaded = null; await adUnload(); await Promise.all([...slots.keys()].map(stopSlot)); }
                 async function stopWhere(pred) { await Promise.all([...slots.keys()].filter(pred).map(stopSlot)); }
+                // Split a single-file ONNX model into graph + 'weights.pb' (external data). A 1.7 GB single file
+                // can't load in the browser: ORT needs the raw bytes plus a parsed copy (~3.5 GB) in one wasm heap,
+                // over the ~3 GB a heap can grow to. With external data there's only one copy. Works on the Blob in
+                // slices; the weights Blob just references ranges of the original, so nothing big is copied here.
+                async function splitOnnx(blob, loc = 'weights.pb') {
+                    const SE = StudioEngine, WIN = 1 << 20;
+                    let wPos = -1, wBuf = null;
+                    const get = async (pos, len) => {
+                        if (len > WIN) return new Uint8Array(await blob.slice(pos, pos + len).arrayBuffer());
+                        if (wBuf && pos >= wPos && pos + len <= wPos + wBuf.length) return wBuf.subarray(pos - wPos, pos - wPos + len);
+                        wPos = pos; wBuf = new Uint8Array(await blob.slice(pos, Math.min(blob.size, pos + WIN)).arrayBuffer());
+                        return wBuf.subarray(0, Math.min(len, wBuf.length));
+                    };
+                    async function heads(s, e) {
+                        const out = [];
+                        let p = s;
+                        while (p < e) {
+                            const h = await get(p, Math.min(24, e - p));
+                            let q = 0;
+                            const vi = () => { let r = 0, m = 1, x; do { x = h[q++]; r += (x & 127) * m; m *= 128; } while (x & 128); return r; };
+                            const k = vi(), f = Math.floor(k / 8), wt = k & 7;
+                            let vs, ve;
+                            if (wt === 0) { vi(); vs = ve = p + q; }
+                            else if (wt === 1) { vs = p + q; ve = vs + 8; }
+                            else if (wt === 5) { vs = p + q; ve = vs + 4; }
+                            else if (wt === 2) { const l = vi(); vs = p + q; ve = vs + l; }
+                            else throw new Error('Unsupported protobuf wire type ' + wt);
+                            out.push({ f, wt, st: p, vs, ve });
+                            p = ve;
+                        }
+                        return out;
+                    }
+                    const raw = async x => (await get(x.st, x.ve - x.st)).slice();
+                    const enc = new TextEncoder();
+                    const kv = (k, v) => SE.pbLen(13, SE.pbCat([SE.pbLen(1, enc.encode(k)), SE.pbLen(2, enc.encode(String(v)))]));
+                    const top = await heads(0, blob.size), g = top.find(x => x.f === 7 && x.wt === 2);
+                    if (!g) throw new Error('Not an ONNX model');
+                    const graphParts = [], weights = [];
+                    let off = 0, moved = 0;
+                    for (const x of await heads(g.vs, g.ve)) {
+                        if (x.f === 5 && x.wt === 2 && x.ve - x.vs > 4096) {
+                            const tf = await heads(x.vs, x.ve), rd = tf.find(y => y.f === 9);
+                            if (rd && rd.ve - rd.vs > 4096) {
+                                const pad = (64 - off % 64) % 64;
+                                if (pad) { weights.push(new Uint8Array(pad)); off += pad; }
+                                const parts = [];
+                                for (const y of tf) if (y !== rd) parts.push(await raw(y));
+                                parts.push(Uint8Array.of(14 * 8, 1));   // data_location = EXTERNAL
+                                parts.push(kv('location', loc), kv('offset', off), kv('length', rd.ve - rd.vs));
+                                graphParts.push(SE.pbLen(5, SE.pbCat(parts)));
+                                weights.push(blob.slice(rd.vs, rd.ve));
+                                off += rd.ve - rd.vs; moved++;
+                                continue;
+                            }
+                        }
+                        graphParts.push(await raw(x));
+                    }
+                    const graph = SE.pbLen(7, SE.pbCat(graphParts)), model = [];
+                    for (const x of top) model.push(x === g ? graph : await raw(x));
+                    return { graph: new Blob(model), weights: new Blob(weights), moved };
+                }
+                const extKey = k => fileKey(k) + '#weights';
+                async function ensureSplit(k, onStatus) {
+                    if (await C.idb('assets', 'readonly', s => s.getKey(extKey(k))).then(r => r !== undefined)) return;
+                    onStatus && onStatus('Preparing the model for the browser (one time)…');
+                    const { graph, weights } = await splitOnnx(await fileGet(k));
+                    // weights first (it reads from the original), then replace the original with the small graph
+                    await C.idb('assets', 'readwrite', s => s.put({ key: extKey(k), data: weights }));
+                    await C.idb('assets', 'readwrite', s => s.put({ key: fileKey(k), data: graph }));
+                }
                 const SD_OPTS = {
                     enableMemPattern: false, enableCpuMemArena: false,
                     extra: { session: { disable_prepacking: '1', use_device_allocator_for_initializers: '1', use_ort_model_bytes_directly: '1', use_ort_model_bytes_for_initializers: '1' } },
                 };
                 // Load [mainFile, ...externalDataFiles] as session `name` in a slot
-                async function ensure(sl, name, keys, opts) {
+                async function ensure(sl, name, keys, opts, onStatus) {
                     if (sl.loaded.has(name)) return;
+                    if (FILES[keys[0]].split) await ensureSplit(keys[0], onStatus);
                     const blobs = await Promise.all(keys.map(fileGet));
                     if (blobs.some(b => !b)) throw new Error('Model files missing: download the model again');
                     const ext = keys.slice(1).map((k, i) => ({ path: fileName(k), data: blobs[i + 1] }));
-                    await C.withTimeout(sl.eng.call('load', [name, blobs[0], sl.gpu ? ['webgpu'] : ['wasm'], ext, opts || {}]), 600000, 'Loading the model');
+                    if (FILES[keys[0]].split) ext.push({ path: 'weights.pb', data: await C.idb('assets', 'readonly', s => s.get(extKey(keys[0]))).then(r => r.data) });
+                    // 'wasm' after 'webgpu' lets the CPU take the few ops the WebGPU backend lacks (e.g. fp16 Pow)
+                    await C.withTimeout(sl.eng.call('load', [name, blobs[0], sl.gpu ? ['webgpu', 'wasm'] : ['wasm'], ext, opts || {}]), 600000, 'Loading the model');
                     sl.loaded.add(name);
                 }
                 // A runner for a small model: n workers on CPU, or one on the GPU (falls back to CPU if WebGPU fails)
                 // no wasm threads on file:// (needs cross-origin isolation), so parallelism = workers
                 const CPU_POOL = Math.max(1, Math.min(4, Math.floor((navigator.hardwareConcurrency || 4) / 2), (navigator.deviceMemory || 8) <= 4 ? 1 : 4));
                 const runners = new Map();
+                // models that failed at run time on this machine's GPU → CPU from then on
+                const GPU_BAD_KEY = 'aiStudioGpuBad:' + C.ORT_VER;
+                const gpuBad = () => { try { return JSON.parse(localStorage.getItem(GPU_BAD_KEY) || '{}'); } catch (_) { return {}; } };
+                function markGpuBad(model) { const b = gpuBad(); b[model] = 1; localStorage.setItem(GPU_BAD_KEY, JSON.stringify(b)); }
                 function runner(model, { pool = true } = {}) {
                     if (runners.has(model)) return runners.get(model);
                     const p = (async () => {
-                        const key = MODELS[model].files[0];
-                        if (gpuWanted() && await C_hasGpu() && await C.assetHas('ortGpu') && await C.assetHas('ortGpuWasm')) {
+                        const useGpu = !MODELS[model].cpuOnly && !gpuBad()[model];
+                        if (useGpu && gpuWanted() && await C_hasGpu() && await C.assetHas('ortGpu') && await C.assetHas('ortGpuWasm')) {
                             try {
                                 const sl = await slot('gpu:' + model, true);
                                 await ensure(sl, model, MODELS[model].files);
@@ -7749,7 +8117,17 @@
                         run: async feeds => {
                             const sl = r.slots.reduce((a, b) => (b.busy < a.busy ? b : a));
                             sl.busy++;
-                            try { return await sl.eng.call('run', [model, feeds]); } finally { sl.busy--; }
+                            try { return await sl.eng.call('run', [model, feeds]); }
+                            catch (err) {
+                                if (!r.gpu || /stopped/.test(err.message)) throw err;
+                                // a GPU failure (unsupported op, lost device…): remember it and redo this on the CPU
+                                console.warn(`[AiStudio] ${model} failed on WebGPU, switching it to the CPU:`, err);
+                                markGpuBad(model);
+                                if (runners.get(model) === wrapped) runners.delete(model);
+                                await stopSlot('gpu:' + model);
+                                return (await runner(model, { pool })).run(feeds);
+                            }
+                            finally { sl.busy--; }
                         },
                     }));
                     runners.set(model, wrapped);
@@ -8141,17 +8519,22 @@
                     return { mux, demux };
                 })();
                 const CODECS = { V_VP8: 'vp8', V_VP9: 'vp09.00.10.08', V_AV1: 'av01.0.08M.08' };
-                async function pickEncoder(width, height, fps) {
+                // Software first: hardware VP9/VP8 encoders often ignore the bitrate and balloon the file.
+                async function pickEncoder(width, height, fps, bitrate) {
+                    bitrate = Math.round(bitrate || Math.min(25e6, Math.max(2e6, width * height * fps * 0.12)));
                     for (const [codec, name] of [['vp09.00.10.08', 'vp9'], ['vp8', 'vp8']]) {
-                        const cfg = { codec, width, height, bitrate: Math.min(25e6, Math.max(2e6, width * height * fps * 0.12)), framerate: fps, latencyMode: 'quality' };
-                        try { if ((await VideoEncoder.isConfigSupported(cfg)).supported) return { cfg, name }; } catch (_) {}
+                        for (const hw of ['prefer-software', undefined]) {
+                            const cfg = { codec, width, height, bitrate, bitrateMode: 'variable', framerate: fps, latencyMode: 'quality' };
+                            if (hw) cfg.hardwareAcceleration = hw;
+                            try { if ((await VideoEncoder.isConfigSupported(cfg)).supported) return { cfg, name }; } catch (_) {}
+                        }
                     }
                     throw new Error('This browser cannot encode WebM video');
                 }
                 // Encodes frames you push (canvas + timestamp µs) into a WebM blob
-                async function makeEncoder(width, height, fps) {
+                async function makeEncoder(width, height, fps, { bitrate } = {}) {
                     if (typeof VideoEncoder === 'undefined') throw new Error('This browser has no WebCodecs video encoder');
-                    const { cfg, name } = await pickEncoder(width, height, fps);
+                    const { cfg, name } = await pickEncoder(width, height, fps, bitrate);
                     const chunks = []; let err = null, count = 0;
                     const ve = new VideoEncoder({
                         output: ch => { const d = new Uint8Array(ch.byteLength); ch.copyTo(d); chunks.push({ data: d, ts: ch.timestamp, key: ch.type === 'key' }); },
@@ -8179,7 +8562,7 @@
                 // or falls back to playing the video and grabbing frames.
                 async function* videoFrames(blob, { maxSide = 1280, signal, onInfo } = {}) {
                     let demuxed = null;
-                    try { if (typeof VideoDecoder !== 'undefined') demuxed = WebM.demux(await blob.arrayBuffer()); } catch (e) { console.warn('[AiStudio] WebM demux failed, using playback capture:', e); }
+                    try { if (typeof VideoDecoder !== 'undefined' && (!blob.type || /webm|matroska/i.test(blob.type))) demuxed = WebM.demux(await blob.arrayBuffer()); } catch (e) { console.warn('[AiStudio] WebM demux failed, using playback capture:', e); }
                     if (demuxed && CODECS[demuxed.track.codec]) {
                         const { track, frames } = demuxed;
                         let W = track.width, H = track.height;
@@ -8299,6 +8682,131 @@
                     } catch (e) { if (enc) enc.abort(); throw e; }
                 }
 
+                // Tiny greyscale fingerprint of a frame, for spotting repeated pictures.
+                const SIG_W = 64, SIG_H = 36;
+                function frameSig(c) {
+                    // halve step by step: one big jump aliases, and decoder noise then looks like motion
+                    let src = c, w = c.width, h = c.height;
+                    while (w > SIG_W * 2 || h > SIG_H * 2) {
+                        w = Math.max(SIG_W, w >> 1); h = Math.max(SIG_H, h >> 1);
+                        const [t, tx] = canvas(w, h); tx.imageSmoothingQuality = 'high'; tx.drawImage(src, 0, 0, w, h); src = t;
+                    }
+                    const [, x] = canvas(SIG_W, SIG_H);
+                    x.imageSmoothingQuality = 'high';
+                    x.drawImage(src, 0, 0, SIG_W, SIG_H);
+                    const d = x.getImageData(0, 0, SIG_W, SIG_H).data, o = new Uint8Array(SIG_W * SIG_H);
+                    for (let i = 0, j = 0; j < o.length; i += 4, j++) o[j] = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
+                    return o;
+                }
+                // Same picture again? The old real-time importer kept re-recording the last picture while
+                // the page stalled, so its files have even timestamps but frozen stretches, then a jump.
+                function sameFrame(a, b) {
+                    let sum = 0, max = 0;
+                    for (let i = 0; i < a.length; i++) { const d = Math.abs(a[i] - b[i]); sum += d; if (d > max) max = d; }
+                    return max <= 4 && sum / a.length < 0.8;
+                }
+                // Real motion timing of a video: decodes it small and times only the frames that change.
+                async function videoMotion(blob, { signal } = {}) {
+                    let info = null, prev = null, firstTs = null, lastTs = 0, frames = 0;
+                    const changed = [];
+                    for await (const fr of videoFrames(blob, { maxSide: 96, signal, onInfo: i => { info = i; } })) {
+                        check(signal);
+                        if (firstTs === null) firstTs = fr.ts;
+                        const ts = (fr.ts - firstTs) / 1e6, sig = frameSig(fr.canvas);
+                        frames++; lastTs = ts;
+                        if (!prev || !sameFrame(prev, sig)) { changed.push(ts); prev = sig; }
+                    }
+                    const duration = lastTs, gaps = [];
+                    for (let i = 1; i < changed.length; i++) gaps.push(changed[i] - changed[i - 1]);
+                    if (changed.length) gaps.push(lastTs - changed[changed.length - 1]);   // frozen tail
+                    const srcStep = frames > 1 ? duration / (frames - 1) : 0;
+                    const sorted = gaps.filter(g => g > 0).sort((p, q) => p - q), typical = sorted.length ? sorted[sorted.length >> 1] : 0;
+                    // a stall = the picture froze for clearly longer than the clip's normal frame step
+                    const stallMin = Math.max(0.1, typical * 2.5, srcStep * 2.5);
+                    const stalls = gaps.filter(g => g >= stallMin);
+                    return {
+                        frames, changed: changed.length, duration,
+                        fps: duration > 0 ? (changed.length - 1) / duration : 0,
+                        maxGap: gaps.length ? Math.max(...gaps) : 0,
+                        stalls: stalls.length, stallTime: stalls.reduce((n, g) => n + g, 0),
+                        w: info && info.srcW, h: info && info.srcH,
+                    };
+                }
+
+                // ---- repair a choppy video: resample onto an even fps grid, inventing missing frames ----
+                // Each output time that lands on a real frame keeps it; any other time is drawn by RIFE
+                // between the two real frames around it, so dropped frames / long stalls become motion.
+                // Frames that only repeat the previous picture count as missing, so frozen stretches get
+                // filled with motion too instead of being copied (which keeps the stutter).
+                async function repairVideo(blob, { fps = 30, onProgress, signal } = {}) {
+                    const r = await runner('rife');
+                    const T = 1e6 / fps, EPS = T * 0.15;
+                    const toTensor = c => toCHW(c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, c.width, c.height));
+                    const small = c => { const [, x] = canvas(32, 18); x.drawImage(c, 0, 0, 32, 18); return x.getImageData(0, 0, 32, 18).data; };
+                    const cut = (a, b) => { let d = 0; for (let i = 0; i < a.length; i += 4) d += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); return d / (a.length * 0.75 * 255) > 0.22; };
+                    let info = null, enc = null, a = null, firstTs = null, k = 0, made = 0, real = 0, repeats = 0, lastTs = 0, total = 1;
+                    const queue = [];   // [{ t, job: Promise<canvas> }] in output order
+                    const emit = async () => { const q = queue.shift(); await enc.add(await q.job, q.t); made++; onProgress && onProgress(Math.min(1, q.t / total), made); };
+                    // Keep the file about the size of the original: a bit more for the extra frames,
+                    // which are smooth blends and cheap to code. Never above the generic quality rate.
+                    const newEncoder = () => {
+                        const dur = info.duration > 0 ? info.duration : 1, srcBps = blob.size * 8 / dur;
+                        const cap = Math.min(25e6, Math.max(2e6, info.w * info.h * fps * 0.12)), floor = info.w * info.h * fps * 0.025;
+                        return makeEncoder(info.w, info.h, fps, { bitrate: Math.min(cap, Math.max(floor, srcBps * 1.2)) });
+                    };
+                    const it = videoFrames(blob, { maxSide: 1e5, signal, onInfo: i => { info = i; } });
+                    try {
+                        for await (const fr of it) {
+                            check(signal);
+                            if (firstTs === null) firstTs = fr.ts;
+                            fr.ts -= firstTs;
+                            if (a && fr.ts <= a.ts) continue;
+                            lastTs = fr.ts;
+                            fr.sig = frameSig(fr.canvas);
+                            if (a && sameFrame(a.sig, fr.sig)) { repeats++; continue; }   // frozen picture: treat as missing
+                            real++;
+                            if (!enc) {
+                                enc = await newEncoder();
+                                total = Math.max(1, (info.duration || 1) * 1e6);
+                            }
+                            if (!a) { a = fr; continue; }
+                            const b = fr, span = b.ts - a.ts;
+                            let isCut = null;
+                            for (; k * T < b.ts - EPS; k++) {
+                                const t = k * T;
+                                if (t <= a.ts + EPS) { queue.push({ t, job: Promise.resolve(a.canvas) }); continue; }
+                                if (!a.tensor) { a.tensor = toTensor(a.canvas); a.small = small(a.canvas); }
+                                if (!b.tensor) { b.tensor = toTensor(b.canvas); b.small = small(b.canvas); }
+                                if (isCut === null) isCut = cut(a.small, b.small);
+                                const step = (t - a.ts) / span;
+                                const job = isCut ? Promise.resolve(step < 0.5 ? a.canvas : b.canvas) : r.run({
+                                    img0: [a.tensor, [1, 3, info.h, info.w]], img1: [b.tensor, [1, 3, info.h, info.w]], timestep: [new Float32Array([step]), [1]],
+                                }).then(res => { const [o, dims] = Object.values(res)[0]; return idToCanvas(fromCHW(o, dims[3], dims[2])); });
+                                job.catch(() => {});
+                                queue.push({ t, job });
+                                while (queue.length > Math.max(4, r.n * 3)) await emit();
+                            }
+                            a.tensor = a.small = null;   // a is done; free its tensor
+                            a = b;
+                        }
+                        if (!a) throw new Error('No frames could be read from this video');
+                        if (!enc) enc = await newEncoder();
+                        // last picture holds until the clip's real end (a frozen tail stays frozen: nothing to aim for)
+                        do queue.push({ t: k * T, job: Promise.resolve(a.canvas) }); while (++k * T <= lastTs + EPS);
+                        while (queue.length) await emit();
+                        return { blob: await enc.finish(), width: info.w, height: info.h, frames: made, realFrames: real, repeats };
+                    } catch (e) { if (enc) enc.abort(); throw e; }
+                }
+                // How choppy is a stored WebM? Reads frame times only (no decoding).
+                function videoTiming(buf) {
+                    const { frames } = WebM.demux(buf);
+                    const ts = frames.map(f => f.ts);
+                    if (ts.length < 2) return { frames: ts.length, fps: 0, maxGap: Infinity, duration: 0 };
+                    let maxGap = 0; for (let i = 1; i < ts.length; i++) maxGap = Math.max(maxGap, ts[i] - ts[i - 1]);
+                    const duration = (ts[ts.length - 1] - ts[0]) / 1e6;
+                    return { frames: ts.length, fps: duration > 0 ? (ts.length - 1) / duration : 0, maxGap: maxGap / 1e6, duration };
+                }
+
                 // ---- 3D photo video ----
                 async function parallaxVideo(px, { seconds = 4, fps = 30, motion = 'circle', amount = 1, focus = 0.5, onProgress, signal } = {}) {
                     const { canvas: cv, draw } = px, total = Math.round(seconds * fps);
@@ -8373,11 +8881,13 @@
                     if (sdLoaded && sdLoaded !== model) await stopWhere(k => k.startsWith('sd:'));
                     sdLoaded = model;
                     if (!(await C_hasGpu())) throw new Error('Image generation needs WebGPU, which this browser doesn’t offer. In Chrome, check chrome://gpu (on Linux you may need to enable “Unsafe WebGPU” / Vulkan in chrome://flags).');
-                    const [te, unet, vae] = await Promise.all([slot('sd:te', true), slot('sd:unet', true), slot('sd:vae', true)]);
-                    onStatus && onStatus('Loading the text encoder…');
-                    await ensure(te, model + ':te', [cfg.te], SD_OPTS);
+                    // the big UNet first, while the browser process still has room for its 1.7 GB in one piece
+                    const unet = await slot('sd:unet', true);
                     onStatus && onStatus('Loading the image model (UNet, ~1.7 GB)… this takes a while the first time');
-                    await ensure(unet, model + ':unet', cfg.unet, SD_OPTS);
+                    await ensure(unet, model + ':unet', cfg.unet, { ...SD_OPTS, patchPow: true }, onStatus);
+                    const [te, vae] = await Promise.all([slot('sd:te', true), slot('sd:vae', true)]);
+                    onStatus && onStatus('Loading the text encoder…');
+                    await ensure(te, model + ':te', [cfg.te], { ...SD_OPTS, patchPow: true });
                     onStatus && onStatus('Loading the decoder…');
                     await ensure(vae, model + ':vaeD', cfg.vaeD, SD_OPTS);
                     return { te, unet, vae, cfg };
@@ -8437,10 +8947,15 @@
                         for (let j = 0; j < LN; j++) xin[j] = x[j] * k;
                         if (B === 2) xin.copyWithin(LN, 0, LN);
                         const t = model === 'turbo' ? Math.round(sch.ts[i]) : sch.ts[i];
-                        const res = await parts.unet.eng.call('run', [model + ':unet', {
-                            sample: [xin, [B, 4, lh, lw]], timestep: [new Float32Array(B).fill(t), [B]], encoder_hidden_states: [ehs, ehsDims],
-                        }]);
-                        const out = (res.out_sample || Object.values(res)[0])[0];
+                        // one image per UNet call: a batch of 2 doubles the attention buffers (~0.5 GB each at
+                        // 512²), which lost the GPU device on integrated graphics
+                        const unetRun = async (xs, e) => {
+                            const res = await parts.unet.eng.call('run', [model + ':unet', {
+                                sample: [xs, [1, 4, lh, lw]], timestep: [new Float32Array([t]), [1]], encoder_hidden_states: [e, [1, cond[1][1], cond[1][2]]],
+                            }]);
+                            return (res.out_sample || Object.values(res)[0])[0];
+                        };
+                        const out = B === 2 ? catF([await unetRun(xin.subarray(0, LN), uncond[0]), await unetRun(xin.subarray(0, LN), cond[0])]) : await unetRun(xin, cond[0]);
                         const eps = new Float32Array(LN);
                         if (B === 2) for (let j = 0; j < LN; j++) eps[j] = out[j] + guidance * (out[LN + j] - out[j]);
                         else eps.set(out.subarray(0, LN));
@@ -8475,13 +8990,964 @@
                 }
                 function catF(arrs) { let n = 0; arrs.forEach(a => n += a.length); const o = new Float32Array(n); let p = 0; arrs.forEach(a => { o.set(a, p); p += a.length; }); return o; }
 
+                // ---- AnimateDiff runtime: copied verbatim from AnimateDiffPort/web/lib (scheduler.js,
+                // clip_tokenizer.js, animatediff.js) with import/export removed. Re-copy when that changes.
+                const AD = (() => {
+                    // ---- scheduler.js ----
+                    // EulerDiscreteScheduler (epsilon prediction), as in diffusers.
+                    // AnimateDiff-Lightning uses: beta_schedule "linear", timestep_spacing "trailing".
+
+                    class EulerScheduler {
+                      constructor({
+                        numTrainTimesteps = 1000,
+                        betaStart = 0.00085,
+                        betaEnd = 0.012,
+                        betaSchedule = 'linear', // 'linear' | 'scaled_linear'
+                        timestepSpacing = 'trailing', // 'trailing' | 'leading' | 'linspace'
+                        stepsOffset = 1,
+                      } = {}) {
+                        Object.assign(this, { numTrainTimesteps, timestepSpacing, stepsOffset });
+                        const T = numTrainTimesteps;
+                        const betas = new Float64Array(T);
+                        for (let i = 0; i < T; i++) {
+                          const f = T === 1 ? 0 : i / (T - 1);
+                          betas[i] = betaSchedule === 'scaled_linear'
+                            ? (Math.sqrt(betaStart) + f * (Math.sqrt(betaEnd) - Math.sqrt(betaStart))) ** 2
+                            : betaStart + f * (betaEnd - betaStart);
+                        }
+                        this.trainSigmas = new Float64Array(T);
+                        let ac = 1;
+                        for (let i = 0; i < T; i++) {
+                          ac *= 1 - betas[i];
+                          this.trainSigmas[i] = Math.sqrt((1 - ac) / ac);
+                        }
+                      }
+
+                      setTimesteps(n) {
+                        const T = this.numTrainTimesteps;
+                        let ts = [];
+                        if (this.timestepSpacing === 'trailing') {
+                          const r = T / n;
+                          for (let i = 0; i < n; i++) ts.push(Math.round(T - i * r) - 1);
+                        } else if (this.timestepSpacing === 'leading') {
+                          const r = Math.floor(T / n);
+                          for (let i = n - 1; i >= 0; i--) ts.push(i * r + this.stepsOffset);
+                        } else {
+                          for (let i = 0; i < n; i++) ts.push((T - 1) * (1 - i / (n - 1 || 1)));
+                        }
+                        // sigma at (possibly fractional) timestep: linear interpolation of the table
+                        const sig = (t) => {
+                          const lo = Math.floor(t);
+                          const hi = Math.min(lo + 1, T - 1);
+                          const w = t - lo;
+                          return this.trainSigmas[lo] * (1 - w) + this.trainSigmas[hi] * w;
+                        };
+                        this.timesteps = ts;
+                        this.sigmas = ts.map(sig).concat([0]);
+                        const maxSigma = Math.max(...this.sigmas);
+                        this.initNoiseSigma = this.timestepSpacing === 'linspace' || this.timestepSpacing === 'trailing'
+                          ? maxSigma
+                          : Math.sqrt(maxSigma * maxSigma + 1);
+                        return ts;
+                      }
+
+                      /** Factor to multiply latents by before feeding them to the UNet at step i. */
+                      inputScale(i) {
+                        const s = this.sigmas[i];
+                        return 1 / Math.sqrt(s * s + 1);
+                      }
+
+                      /** latents += eps * (sigma_{i+1} - sigma_i), in place. */
+                      step(i, eps, latents) {
+                        const dt = this.sigmas[i + 1] - this.sigmas[i];
+                        for (let k = 0; k < latents.length; k++) latents[k] += eps[k] * dt;
+                      }
+                    }
+
+                    // ---- clip_tokenizer.js ----
+                    // CLIP BPE tokenizer (the one SD1.5 uses), matching transformers' CLIPTokenizer
+                    // for ordinary prompts. Needs vocab.json and merges.txt from the model folder.
+
+                    const BOS = 49406;
+                    const EOS = 49407;
+
+                    function bytesToUnicode() {
+                      const bs = [];
+                      for (let i = 33; i <= 126; i++) bs.push(i);
+                      for (let i = 161; i <= 172; i++) bs.push(i);
+                      for (let i = 174; i <= 255; i++) bs.push(i);
+                      const cs = bs.slice();
+                      let n = 0;
+                      for (let b = 0; b < 256; b++) {
+                        if (!bs.includes(b)) {
+                          bs.push(b);
+                          cs.push(256 + n++);
+                        }
+                      }
+                      const m = new Map();
+                      bs.forEach((b, i) => m.set(b, String.fromCodePoint(cs[i])));
+                      return m;
+                    }
+
+                    const PAT = /<\|startoftext\|>|<\|endoftext\|>|'s|'t|'re|'ve|'m|'ll|'d|[\p{L}]+|[\p{N}]|[^\s\p{L}\p{N}]+/gu;
+
+                    class ClipTokenizer {
+                      constructor(vocab, mergesText) {
+                        this.encoder = vocab; // token -> id
+                        this.ranks = new Map();
+                        const lines = mergesText.split('\n');
+                        // first line is "#version: ..."; CLIP uses 49152 - 256 - 2 merges
+                        const merges = lines.slice(1, 49152 - 256 - 2 + 1);
+                        merges.forEach((l, i) => {
+                          if (l.trim()) this.ranks.set(l, i);
+                        });
+                        this.byteEnc = bytesToUnicode();
+                        this.cache = new Map();
+                        this.utf8 = new TextEncoder();
+                      }
+
+                      static async load(baseUrl, fetchFn = fetch) {
+                        const [vocab, merges] = await Promise.all([
+                          fetchFn(new URL('vocab.json', baseUrl)).then((r) => r.json()),
+                          fetchFn(new URL('merges.txt', baseUrl)).then((r) => r.text()),
+                        ]);
+                        return new ClipTokenizer(vocab, merges);
+                      }
+
+                      bpe(token) {
+                        const hit = this.cache.get(token);
+                        if (hit) return hit;
+                        const chars = Array.from(token);
+                        let word = chars.slice(0, -1).concat(chars[chars.length - 1] + '</w>');
+                        if (word.length === 1) {
+                          this.cache.set(token, word);
+                          return word;
+                        }
+                        for (;;) {
+                          let best = null;
+                          let bestRank = Infinity;
+                          for (let i = 0; i < word.length - 1; i++) {
+                            const r = this.ranks.get(word[i] + ' ' + word[i + 1]);
+                            if (r !== undefined && r < bestRank) {
+                              bestRank = r;
+                              best = i;
+                            }
+                          }
+                          if (best === null) break;
+                          const a = word[best];
+                          const b = word[best + 1];
+                          const merged = [];
+                          for (let i = 0; i < word.length; ) {
+                            if (i < word.length - 1 && word[i] === a && word[i + 1] === b) {
+                              merged.push(a + b);
+                              i += 2;
+                            } else {
+                              merged.push(word[i]);
+                              i += 1;
+                            }
+                          }
+                          word = merged;
+                          if (word.length === 1) break;
+                        }
+                        this.cache.set(token, word);
+                        return word;
+                      }
+
+                      /** Text -> BPE ids, without BOS/EOS. */
+                      encode(text) {
+                        const clean = text.normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
+                        const ids = [];
+                        for (const m of clean.matchAll(PAT)) {
+                          const tok = m[0];
+                          if (tok === '<|startoftext|>') { ids.push(BOS); continue; }
+                          if (tok === '<|endoftext|>') { ids.push(EOS); continue; }
+                          let mapped = '';
+                          for (const b of this.utf8.encode(tok)) mapped += this.byteEnc.get(b);
+                          for (const piece of this.bpe(mapped)) {
+                            const id = this.encoder[piece];
+                            if (id !== undefined) ids.push(id);
+                          }
+                        }
+                        return ids;
+                      }
+
+                      /** Text -> Int32Array(77): BOS, up to 75 tokens, EOS, padded with EOS. */
+                      tokenize(text, length = 77) {
+                        const ids = this.encode(text).slice(0, length - 2);
+                        const out = new Int32Array(length).fill(EOS);
+                        out[0] = BOS;
+                        out.set(ids, 1);
+                        out[ids.length + 1] = EOS;
+                        return out;
+                      }
+                    }
+
+                    // ---- animatediff.js ----
+                    // AnimateDiff (SD1.5 + motion module) text-to-video on onnxruntime-web / WebGPU.
+                    //
+                    //   const ad = await AnimateDiff.load('./models/', { onProgress });
+                    //   const { frames, fps } = await ad.generate({ prompt: 'a cat surfing', seed: 1 });
+                    //   // frames: ImageData[] (RGBA)
+                    //
+                    // The UNet is split into several ONNX sessions (see export/); tensors flow
+                    // between them by name and stay on the GPU. Only the noise prediction comes back
+                    // to JS, where the Euler step runs.
+
+
+                    const DEFAULT_ORT_URL = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.webgpu.bundle.min.mjs';
+                    const CACHE_NAME = 'animatediff-onnx-v5'; // bump when model files change (v5: fp32 normalizations)
+
+                    // ---------------------------------------------------------------- downloads
+                    async function fetchBytes(url, { onProgress, useCache = true } = {}) {
+                      let cache = null;
+                      if (useCache && typeof caches !== 'undefined') {
+                        try { cache = await caches.open(CACHE_NAME); } catch { cache = null; }
+                      }
+                      let res = cache ? await cache.match(url) : undefined;
+                      const fromCache = !!res;
+                      if (!res) {
+                        res = await fetch(url);
+                        if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+                      }
+                      const total = Number(res.headers.get('content-length')) || 0;
+                      let buf;
+                      if (res.body && onProgress) {
+                        const reader = res.body.getReader();
+                        buf = total ? new Uint8Array(total) : null;
+                        const chunks = [];
+                        let got = 0;
+                        for (;;) {
+                          const { done, value } = await reader.read();
+                          if (done) break;
+                          if (buf && got + value.length <= total) buf.set(value, got);
+                          else chunks.push(value);
+                          got += value.length;
+                          onProgress(got, total);
+                        }
+                        if (!buf || got !== total) {
+                          // unknown or wrong length: stitch the chunks
+                          const all = new Uint8Array(got);
+                          let o = 0;
+                          if (buf) { all.set(buf.subarray(0, Math.min(got, total)), 0); o = Math.min(got, total); }
+                          for (const c of chunks) { all.set(c, o); o += c.length; }
+                          buf = all;
+                        }
+                      } else {
+                        buf = new Uint8Array(await res.arrayBuffer());
+                      }
+                      if (cache && !fromCache) {
+                        try {
+                          await cache.put(url, new Response(buf, { headers: { 'content-length': String(buf.length) } }));
+                        } catch (e) {
+                          console.warn('[animatediff] could not cache', url, e);
+                        }
+                      }
+                      return buf;
+                    }
+
+                    async function clearModelCache() {
+                      if (typeof caches !== 'undefined') await caches.delete(CACHE_NAME);
+                    }
+
+                    // drop caches left by older versions (each holds ~2.8 GB)
+                    if (typeof caches !== 'undefined') {
+                      caches.keys().then((keys) => keys
+                        .filter((k) => k.startsWith('animatediff-onnx-') && k !== CACHE_NAME)
+                        .forEach((k) => caches.delete(k))).catch(() => {});
+                    }
+
+                    // ---------------------------------------------------------------- helpers
+                    function mulberry32(seed) {
+                      let a = seed >>> 0;
+                      return () => {
+                        a = (a + 0x6d2b79f5) >>> 0;
+                        let t = a;
+                        t = Math.imul(t ^ (t >>> 15), t | 1);
+                        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+                        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+                      };
+                    }
+
+                    function gaussian(n, seed) {
+                      const rnd = mulberry32(seed);
+                      const out = new Float32Array(n);
+                      for (let i = 0; i < n; i += 2) {
+                        const u = Math.max(rnd(), 1e-12);
+                        const v = rnd();
+                        const r = Math.sqrt(-2 * Math.log(u));
+                        out[i] = r * Math.cos(2 * Math.PI * v);
+                        if (i + 1 < n) out[i + 1] = r * Math.sin(2 * Math.PI * v);
+                      }
+                      return out;
+                    }
+
+                    async function checkWebGPU() {
+                      if (!('gpu' in navigator)) return { ok: false, reason: 'This browser has no WebGPU (navigator.gpu is missing).' };
+                      const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+                      if (!adapter) return { ok: false, reason: 'WebGPU is present but no GPU adapter was found.' };
+                      const info = adapter.info || {};
+                      const name = [info.vendor, info.architecture, info.device, info.description].filter(Boolean).join(' / ') || 'unknown';
+                      if (!adapter.features.has('shader-f16')) {
+                        const fallback = info.isFallbackAdapter || /swiftshader|llvmpipe/i.test(name);
+                        return {
+                          ok: false,
+                          reason: `The GPU adapter (${name}${fallback ? ', software fallback' : ''}) lacks the "shader-f16" feature ` +
+                            `needed by the fp16 models. Features: ${[...adapter.features].sort().join(', ') || 'none'}.`,
+                        };
+                      }
+                      return {
+                        ok: true,
+                        adapter: [info.vendor, info.architecture, info.description].filter(Boolean).join(' '),
+                        maxBuffer: adapter.limits.maxBufferSize,
+                        maxBinding: adapter.limits.maxStorageBufferBindingSize,
+                      };
+                    }
+
+                    // ---------------------------------------------------------------- pipeline
+                    class AnimateDiff {
+                      /**
+                       * @param {string} baseUrl folder holding manifest.json and the .onnx files
+                       * @param {object} opts
+                       *   onProgress({stage, file, loaded, total, message})
+                       *   ortUrl      onnxruntime-web module URL (WebGPU build)
+                       *   ort         an already-imported ort namespace (overrides ortUrl)
+                       *   useCache    keep downloaded models in Cache Storage (default true)
+                       *   lowMemory   load each UNet part only while it runs (slower, ~1 GB less VRAM)
+                       *   executionProviders  default ['webgpu']; ['wasm'] runs on the CPU (very slow; for testing)
+                       *   bufferCache WebGPU storage-buffer cache mode (default 'lazyRelease': buffers are
+                       *               destroyed after each run). ORT's own default 'bucket' keeps ~4-5 GB of
+                       *               16-frame activations cached, which exhausts integrated GPUs that share
+                       *               system RAM. ('disabled' crashes ORT 1.31: buffer destroyed before submit.)
+                       *   warmup      run each session once after loading (default: true on WebGPU, see warmup())
+                       *   keepAux     keep text-encoder/VAE sessions alive between generations
+                       *               (default: same as warmup, so the warm-up isn't thrown away)
+                       */
+                      static async load(baseUrl, opts = {}) {
+                        const self = new AnimateDiff();
+                        await self._init(new URL(baseUrl, globalThis.location?.href), opts);
+                        return self;
+                      }
+
+                      /**
+                       * Load from your own storage instead of URLs.
+                       * @param {object} manifest  parsed manifest.json
+                       * @param {(path: string, info: {quiet: boolean}) => Promise<Uint8Array>} getBytes
+                       *        returns the bytes of a file named relative to the model folder, e.g.
+                       *        'unet_0.onnx.data' or 'tokenizer/vocab.json'. In lowMemory mode it is
+                       *        called again for each UNet part on every step (quiet: true).
+                       * @param {object} opts  same as load(), minus useCache
+                       */
+                      static async fromFiles(manifest, getBytes, opts = {}) {
+                        const self = new AnimateDiff();
+                        await self._init(null, { ...opts, manifest, getBytes });
+                        return self;
+                      }
+
+                      async _init(base, opts) {
+                        const progress = opts.onProgress || (() => {});
+                        this.base = base;
+                        this.useCache = opts.useCache !== false;
+                        this.lowMemory = !!opts.lowMemory;
+                        this.progress = progress;
+                        this.onPart = opts.onPart || null; // debug hook: (partIndex, 'run' | 'done', outputs)
+
+                        this.eps = opts.executionProviders ||
+                          [{ name: 'webgpu', storageBufferCacheMode: opts.bufferCache || 'lazyRelease' }];
+                        this.onGpu = this.eps[0] === 'webgpu' || this.eps[0]?.name === 'webgpu';
+                        const doWarmup = opts.warmup ?? this.onGpu;
+                        this.keepAux = opts.keepAux ?? doWarmup;
+                        if (this.onGpu) {
+                          const gpu = await checkWebGPU();
+                          if (!gpu.ok) throw new Error(gpu.reason);
+                          this.gpuInfo = gpu;
+                        }
+
+                        this.ort = opts.ort || (await import(opts.ortUrl || DEFAULT_ORT_URL));
+                        this.ort.env.logLevel = 'error';
+
+                        this.getBytes = opts.getBytes || null;
+                        this.manifest = opts.manifest || (await fetch(new URL('manifest.json', base)).then((r) => {
+                          if (!r.ok) throw new Error(`manifest.json: HTTP ${r.status}`);
+                          return r.json();
+                        }));
+                        const M = this.manifest;
+                        progress({ stage: 'tokenizer', message: 'Loading tokenizer' });
+                        if (this.getBytes) {
+                          const td = new TextDecoder();
+                          const [vocab, merges] = await Promise.all([
+                            this.getBytes(M.tokenizer + 'vocab.json', { quiet: true }),
+                            this.getBytes(M.tokenizer + 'merges.txt', { quiet: true }),
+                          ]);
+                          this.tokenizer = new ClipTokenizer(JSON.parse(td.decode(vocab)), td.decode(merges));
+                        } else {
+                          this.tokenizer = await ClipTokenizer.load(new URL(M.tokenizer, base));
+                        }
+
+                        // text encoder and VAE are small; keep the bytes so sessions can be
+                        // created on demand (the text encoder is only needed once per prompt)
+                        this.textBytes = await this._download(M.text_encoder);
+                        this.vaeBytes = await this._download(M.vae_decoder);
+                        // UNet parts: in the default mode each part becomes a resident GPU session
+                        // and its bytes are dropped. In lowMemory mode the bytes are re-read from
+                        // Cache Storage whenever a part runs (or kept in RAM if caching is off).
+                        this.unetBytes = [];
+                        this.unetSessions = [];
+                        for (let k = 0; k < M.unet.length; k++) {
+                          const bytes = await this._download(M.unet[k]);
+                          if (this.lowMemory) {
+                            const canReread = this.getBytes || (this.useCache && typeof caches !== 'undefined');
+                            this.unetBytes[k] = canReread ? null : bytes;
+                          } else {
+                            progress({ stage: 'compile', message: `Preparing UNet part ${k + 1}/${M.unet.length}` });
+                            this.unetBytes[k] = bytes;
+                            this.unetSessions[k] = await this._unetSession(k);
+                            this.unetBytes[k] = null;
+                          }
+                        }
+                        if (doWarmup) {
+                          progress({ stage: 'warmup', message: 'Warming up GPU kernels' });
+                          await this.warmup();
+                        }
+                      }
+
+                      async _download(entry, quiet = false) {
+                        const files = [entry.file].concat(entry.data ? [entry.data] : []);
+                        const out = {};
+                        for (const f of files) {
+                          if (this.getBytes) {
+                            if (!quiet) this.progress({ stage: 'read', file: f, message: `Reading ${f}` });
+                            out[f] = await this.getBytes(f, { quiet });
+                            continue;
+                          }
+                          // the manifest's build id is part of the URL, so Cache Storage never mixes files
+                          // of different builds (an old graph with new weights produces NaN, not an error)
+                          const url = new URL(f, this.base);
+                          if (this.manifest.build) url.searchParams.set('build', this.manifest.build);
+                          out[f] = await fetchBytes(url.href, {
+                            useCache: this.useCache,
+                            onProgress: quiet ? undefined : (loaded, total) => this.progress({ stage: 'download', file: f, loaded, total }),
+                          });
+                        }
+                        return { model: out[entry.file], data: entry.data ? { path: entry.data, data: out[entry.data] } : null };
+                      }
+
+                      async _session(bytes, extra = {}) {
+                        return this.ort.InferenceSession.create(bytes.model, {
+                          executionProviders: this.eps,
+                          graphOptimizationLevel: 'all',
+                          ...(bytes.data ? { externalData: [bytes.data] } : {}),
+                          ...extra,
+                        });
+                      }
+
+                      async _unetSession(k) {
+                        const part = this.manifest.unet[k];
+                        const bytes = this.unetBytes[k] || (await this._download(part, true));
+                        const loc = {};
+                        for (const o of part.outputs) loc[o] = o === 'noise' || !this.onGpu ? 'cpu' : 'gpu-buffer';
+                        return this._session(bytes, this.onGpu ? { preferredOutputLocation: loc } : {});
+                      }
+
+                      get frames() { return this.manifest.frames; }
+                      get width() { return this.manifest.width; }
+                      get height() { return this.manifest.height; }
+
+                      async encodePrompts(prompts) {
+                        const ort = this.ort;
+                        const s = this.textSession || (await this._session(this.textBytes));
+                        try {
+                          const out = [];
+                          for (const p of prompts) {
+                            const ids = this.tokenizer.tokenize(p);
+                            const r = await s.run({ input_ids: new ort.Tensor('int32', ids, [1, 77]) });
+                            out.push(new Float32Array(r.text.data));
+                          }
+                          return out;
+                        } finally {
+                          if (this.keepAux) this.textSession = s;
+                          else await s.release();
+                        }
+                      }
+
+                      /** One UNet evaluation for a (batch*frames, 4, h, w) latent block. */
+                      async _unet(sample, timestep, text, batch) {
+                        const ort = this.ort;
+                        const M = this.manifest;
+                        const n = batch * M.frames;
+                        const h = M.height / 8;
+                        const w = M.width / 8;
+                        const env = {
+                          sample: new ort.Tensor('float32', sample, [n, 4, h, w]),
+                          timestep: new ort.Tensor('float32', new Float32Array([timestep]), [1]),
+                          text: new ort.Tensor('float32', text, [batch, 77, 768]),
+                        };
+                        const owned = [];
+                        try {
+                          for (let k = 0; k < M.unet.length; k++) {
+                            const part = M.unet[k];
+                            const sess = this.unetSessions[k] || (await this._unetSession(k));
+                            const feeds = {};
+                            for (const [name, from] of Object.entries(part.inputs)) feeds[name] = env[from];
+                            this.onPart?.(k, 'run');
+                            const out = await sess.run(feeds);
+                            await this.onPart?.(k, 'done', out);
+                            for (const [name, t] of Object.entries(out)) {
+                              if (name !== 'noise' && t.location === 'gpu-buffer') owned.push(t);
+                              env[name] = t;
+                            }
+                            if (!this.unetSessions[k]) await sess.release();
+                          }
+                          return env.noise.getData ? await env.noise.getData() : env.noise.data;
+                        } finally {
+                          for (const t of owned) t.dispose();
+                        }
+                      }
+
+                      /**
+                       * @param {object} o
+                       *   prompt, negativePrompt
+                       *   steps        sampler steps (Lightning: 1/2/4/8, matching the checkpoint)
+                       *   guidance     CFG scale; 1 disables CFG (Lightning)
+                       *   seed
+                       *   onStep({step, total, ms})
+                       *   signal       AbortSignal
+                       * @returns {Promise<{frames: ImageData[], fps: number, width, height, timings}>}
+                       */
+                      async generate(o = {}) {
+                        const M = this.manifest;
+                        const steps = o.steps ?? M.defaults.steps;
+                        const guidance = o.guidance ?? M.defaults.guidance;
+                        const seed = o.seed ?? Math.floor(Math.random() * 2 ** 31);
+                        const cfg = guidance > 1;
+                        const timings = { text: 0, unet: [], vae: 0 };
+
+                        let t0 = performance.now();
+                        const [cond, uncond] = await this.encodePrompts(cfg ? [o.prompt || '', o.negativePrompt || ''] : [o.prompt || '']);
+                        timings.text = performance.now() - t0;
+
+                        const sched = new EulerScheduler(M.scheduler);
+                        sched.setTimesteps(steps);
+                        const F = M.frames;
+                        const per = F * 4 * (M.height / 8) * (M.width / 8);
+                        const latents = gaussian(per, seed);
+                        for (let i = 0; i < per; i++) latents[i] *= sched.initNoiseSigma;
+
+                        const scaled = new Float32Array(per);
+                        for (let i = 0; i < steps; i++) {
+                          if (o.signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+                          t0 = performance.now();
+                          const sc = sched.inputScale(i);
+                          for (let k = 0; k < per; k++) scaled[k] = latents[k] * sc;
+                          const t = sched.timesteps[i];
+                          let eps;
+                          if (!cfg) {
+                            eps = await this._unet(scaled, t, cond, 1);
+                          } else if (M.batch === 2) {
+                            const both = new Float32Array(per * 2);
+                            both.set(scaled, 0); both.set(scaled, per);
+                            const text = new Float32Array(cond.length * 2);
+                            text.set(cond, 0); text.set(uncond, cond.length);
+                            const e = await this._unet(both, t, text, 2);
+                            eps = new Float32Array(per);
+                            for (let k = 0; k < per; k++) eps[k] = e[per + k] + guidance * (e[k] - e[per + k]);
+                          } else {
+                            const ec = await this._unet(scaled, t, cond, 1);
+                            const eu = await this._unet(scaled, t, uncond, 1);
+                            eps = new Float32Array(per);
+                            for (let k = 0; k < per; k++) eps[k] = eu[k] + guidance * (ec[k] - eu[k]);
+                          }
+                          sched.step(i, eps, latents);
+                          const ms = performance.now() - t0;
+                          timings.unet.push(ms);
+                          o.onStep?.({ step: i + 1, total: steps, ms });
+                        }
+
+                        t0 = performance.now();
+                        const frames = await this.decode(latents, o);
+                        timings.vae = performance.now() - t0;
+                        return { frames, fps: M.fps, width: M.width, height: M.height, seed, timings };
+                      }
+
+                      /** latents (F,4,h,w) -> ImageData per frame */
+                      async decode(latents, o = {}) {
+                        const ort = this.ort;
+                        const M = this.manifest;
+                        const h = M.height / 8;
+                        const w = M.width / 8;
+                        const per = 4 * h * w;
+                        const s = this.vaeSession || (await this._session(this.vaeBytes));
+                        const frames = [];
+                        try {
+                          const count = latents.length / per;
+                          for (let f = 0; f < count; f++) {
+                            if (o.signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+                            const z = latents.slice(f * per, (f + 1) * per);
+                            const r = await s.run({ latents: new ort.Tensor('float32', z, [1, 4, h, w]) });
+                            const img = r.image.data; // (1,3,H,W) in [0,1]
+                            const HW = M.width * M.height;
+                            const rgba = new Uint8ClampedArray(HW * 4);
+                            for (let i = 0; i < HW; i++) {
+                              rgba[i * 4] = img[i] * 255 + 0.5;
+                              rgba[i * 4 + 1] = img[HW + i] * 255 + 0.5;
+                              rgba[i * 4 + 2] = img[2 * HW + i] * 255 + 0.5;
+                              rgba[i * 4 + 3] = 255;
+                            }
+                            frames.push(new ImageData(rgba, M.width, M.height));
+                            o.onFrame?.({ frame: f + 1, total: count });
+                          }
+                        } finally {
+                          if (this.keepAux) this.vaeSession = s;
+                          else await s.release();
+                        }
+                        return frames;
+                      }
+
+                      /**
+                       * Run every session once on dummy data. Works around a driver issue seen on
+                       * Intel/Mesa (Vulkan) where the first run of a freshly compiled fp16 graph
+                       * returns wrong numbers. Called by load() unless {warmup: false}.
+                       */
+                      async warmup() {
+                        const M = this.manifest;
+                        const per = (M.height / 8) * (M.width / 8) * 4;
+                        const [txt] = await this.encodePrompts(['']);
+                        if (!this.lowMemory) await this._unet(new Float32Array(per * M.frames), 999, txt, 1);
+                        await this.decode(new Float32Array(per)); // one frame
+                      }
+
+                      async release() {
+                        for (const s of [this.textSession, this.vaeSession]) if (s) await s.release();
+                        this.textSession = this.vaeSession = null;
+                        for (const s of this.unetSessions) if (s) await s.release();
+                        this.unetSessions = [];
+                      }
+                    }
+
+                    return { AnimateDiff, ClipTokenizer, EulerScheduler, checkWebGPU };
+                })();
+
+                // ---- AnimateDiff (text → video, image → video) ----
+                // Models are built locally by AnimateDiffPort (export/ → web/models) and imported from that
+                // folder into the model store as Blobs under 'studio:ad:<path>'. The manifest goes in last,
+                // so a half-finished import never looks installed.
+                // Model folders built by AnimateDiffPort: 'ad' = the AnimateDiff video model (web/models), any other
+                // id = an image model (web/models_sd_*: chunked-attention SD 1.5, one fixed size each).
+                const AD_PREFIX = 'studio:ad:';
+                const bPrefix = id => id === 'ad' ? AD_PREFIX : `studio:lsd:${id}:`;
+                const bRange = id => IDBKeyRange.bound(bPrefix(id), bPrefix(id) + '
+');
+                function adPaths(M) {
+                    const tok = (M.tokenizer || 'tokenizer/').replace(/\/?$/, '/');
+                    const out = [tok + 'vocab.json', tok + 'merges.txt'];
+                    for (const e of [M.text_encoder, M.vae_decoder, M.vae_encoder, ...M.unet]) { if (!e) continue; out.push(e.file); if (e.data) out.push(e.data); }
+                    return out;
+                }
+                const bGet = (id, p) => C.idb('assets', 'readonly', s => s.get(bPrefix(id) + p)).then(r => r ? r.data : null);
+                const adGet = p => bGet('ad', p);
+                async function bManifest(id) {
+                    const m = await bGet(id, 'manifest.json');
+                    return m ? JSON.parse(typeof m === 'string' ? m : await m.text()) : null;
+                }
+                const adManifest = () => bManifest('ad');
+                async function bStatus(id) {
+                    const M = await bManifest(id);
+                    const runtime = [];
+                    for (const k of ['ortGpu', 'ortGpuWasm']) if (!(await C.assetHas(k))) runtime.push(k);
+                    if (!M) return { id, installed: false, ready: false, runtime, bytes: 0 };
+                    let bytes = 0;
+                    for (const p of adPaths(M)) { const b = await bGet(id, p); if (!b) return { id, installed: false, ready: false, runtime, bytes: 0, broken: true }; bytes += b.size || b.length || 0; }
+                    return { id, installed: true, ready: !runtime.length, runtime, bytes, name: M.name, frames: M.frames, width: M.width, height: M.height, fps: M.fps,
+                             steps: M.defaults && M.defaults.steps, guidance: M.defaults && M.defaults.guidance, img2img: !!M.vae_encoder };
+                }
+                const adStatus = () => bStatus('ad');
+                async function sdList() {
+                    const keys = await C.idb('assets', 'readonly', s => s.getAllKeys(IDBKeyRange.bound('studio:lsd:', 'studio:lsd:
+')));
+                    const ids = [...new Set(keys.filter(k => k.endsWith(':manifest.json')).map(k => k.slice(11, -14)))];
+                    const out = [];
+                    for (const id of ids) { const st = await bStatus(id); if (st.installed) out.push(st); }
+                    return out.sort((x, y) => x.name.localeCompare(y.name));
+                }
+                // fileList: from <input webkitdirectory> on an AnimateDiffPort model folder (or its files picked individually).
+                // A manifest with frames > 1 is the video model; frames = 1 is an image model.
+                async function bImport(fileList, onProgress) {
+                    const files = [...fileList], byPath = new Map();
+                    let folder = '';
+                    for (const f of files) {
+                        const rel = (f.webkitRelativePath || f.name).split('/');
+                        if (rel.length > 1) folder = folder || rel.shift(); // drop the chosen folder's own name
+                        byPath.set(rel.join('/'), f);
+                        if (!byPath.has(f.name)) byPath.set(f.name, f);
+                    }
+                    const mf = byPath.get('manifest.json');
+                    if (!mf) throw new Error('No manifest.json found. Choose a model folder inside AnimateDiffPort/web (models, or models_sd_…).');
+                    const M = JSON.parse(await mf.text());
+                    if (!M.unet || !M.text_encoder || !M.vae_decoder) throw new Error('manifest.json doesn’t look like an AnimateDiffPort manifest');
+                    const slug = t => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+                    const id = (M.frames || 1) > 1 ? 'ad' : slug(folder || `${M.name}-${M.width}x${M.height}`);
+                    const need = adPaths(M), pick = p => byPath.get(p) || byPath.get(p.split('/').pop());
+                    const missing = need.filter(p => !pick(p));
+                    if (missing.length) throw new Error('Missing from the folder:\n' + missing.join('\n'));
+                    const total = need.reduce((n, p) => n + pick(p).size, 0);
+                    try {
+                        const e = await navigator.storage.estimate(), old = (await bStatus(id)).bytes || 0;
+                        if (e.quota && e.quota - e.usage + old < total * 1.05) throw new Error(`Not enough disk space: this model needs ${(total / 1e9).toFixed(1)} GB, but the browser can only store ${((e.quota - e.usage + old) / 1e9).toFixed(1)} GB more. Free up disk space (or remove another model) and try again.`);
+                    } catch (e) { if (/disk space/.test(e.message)) throw e; }
+                    await mainUnload();
+                    await C.idb('assets', 'readwrite', s => s.delete(bRange(id)));
+                    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+                    let done = 0;
+                    for (const p of need) {
+                        const f = pick(p);
+                        onProgress && onProgress(done, total, p);
+                        try { await C.idb('assets', 'readwrite', s => s.put({ key: bPrefix(id) + p, data: f.slice(0, f.size) })); }
+                        catch (e) {
+                            await C.idb('assets', 'readwrite', s => s.delete(bRange(id))).catch(() => {});
+                            throw new Error(/IOError|Quota|space/i.test(String(e && (e.message || e.name))) ? 'The disk ran out of space while copying the model. Free up space and import again.' : (e.message || String(e)));
+                        }
+                        done += f.size;
+                        onProgress && onProgress(done, total, p);
+                    }
+                    await C.idb('assets', 'readwrite', s => s.put({ key: bPrefix(id) + 'manifest.json', data: JSON.stringify(M) }));
+                    return bStatus(id);
+                }
+                const adImport = bImport;
+                async function bRemove(id) { await mainUnload(); await C.idb('assets', 'readwrite', s => s.delete(bRange(id))); }
+                const adRemove = () => bRemove('ad');
+                async function adRuntime(onProgress) {
+                    const st = await adStatus();
+                    if (st.runtime.length) await AutoTag.download(st.runtime, onProgress);
+                }
+
+                // These run on the main thread (as the port is designed): one ORT instance with the UNet parts
+                // chained on the GPU. Only one such model is loaded at a time.
+                let mainInst = null;
+                async function mainUnload() {
+                    const a = mainInst; mainInst = null;
+                    if (a) { try { (await a.p).ad.release(); } catch (_) {} }
+                }
+                const adUnload = mainUnload;
+                async function mainLoad(id, lowMemory, onStatus) {
+                    if (mainInst && mainInst.id === id && mainInst.lowMemory === lowMemory) return (await mainInst.p).ad;
+                    await mainUnload();
+                    const p = (async () => {
+                        const M = await bManifest(id);
+                        if (!M) throw new Error(id === 'ad' ? 'AnimateDiff models aren’t imported yet' : 'That model isn’t imported');
+                        const g = await AD.checkWebGPU();
+                        if (!g.ok) throw new Error(g.reason + ' This needs WebGPU with fp16.');
+                        await stopWhere(k => k.startsWith('sd:'));   // give the GPU memory to this model
+                        sdLoaded = null;
+                        const [ortSrc, wasm] = await Promise.all([C.assetGet('ortGpu'), C.assetGet('ortGpuWasm')]);
+                        if (!ortSrc || !wasm) throw new Error('WebGPU runtime files missing');
+                        const eng = new StudioEngine();
+                        await eng.init(ortSrc, wasm);
+                        // reads come from the fm7 model store; in low-memory mode UNet parts are re-read each step
+                        const getBytes = async path => {
+                            const b = await bGet(id, path);
+                            if (!b) throw new Error('Missing model file ' + path + ': import the model again');
+                            const u = new Uint8Array(typeof b === 'string' ? new TextEncoder().encode(b) : await b.arrayBuffer());
+                            // graph files (weights are in .data): run attention in float32, see patchAttnF32
+                            // (CastLike back to the original type misbehaved on WebGPU in the UNet's up blocks; these models are fp16)
+                            return /\.onnx$/.test(path) && localStorage.getItem('aiStudioAttnF32') !== '0' ? StudioEngine.patchAttnF32(u, { matmul: true, castBack: true }) : u;
+                        };
+                        const onProgress = q => onStatus && onStatus(q.stage === 'compile' ? (q.message || '') + ' (first time takes a while)…' : (q.message || (q.file ? `Reading ${q.file}…` : '')));
+                        const ad = await AD.AnimateDiff.fromFiles(M, getBytes, { ort: eng.ort, onProgress, lowMemory });
+                        ad._getBytes = getBytes;
+                        // WebGPU on some drivers (seen on Intel Iris Xe / Mesa) intermittently returns garbage or
+                        // near-zero UNet output; one bad step turns the whole result into colored static. A real
+                        // noise prediction has roughly unit spread per frame, so check that and rerun the call.
+                        // (Installed after fromFiles: its warm-up feeds zeros, which legitimately fail this check.)
+                        const unet = ad._unet.bind(ad), nf = Math.max(1, M.frames || 1);
+                        const badEps = e => {
+                            const n = Math.floor(e.length / nf);
+                            for (let f = 0; f < nf; f++) {
+                                let s = 0, q = 0;
+                                for (let i = f * n, end = i + n; i < end; i++) { const v = e[i]; s += v; q += v * v; }
+                                const m = s / n, sd = Math.sqrt(Math.max(0, q / n - m * m));
+                                if (!(sd > 0.05 && sd < 6 && Math.abs(m) < 2)) return `frame ${f}: mean ${m.toFixed(3)}, spread ${sd.toFixed(3)}`;
+                            }
+                            return '';
+                        };
+                        ad._unet = async (...a) => {
+                            for (let tries = 0; ; tries++) {
+                                const e = await unet(...a), why = badEps(e);
+                                if (!why) return e;
+                                console.warn('[AI Studio] invalid UNet output from the GPU (' + why + '), attempt ' + (tries + 1));
+                                if (tries >= 3) throw new Error('The GPU kept returning invalid numbers (' + why + '). This is a graphics driver / WebGPU problem; try restarting the browser.');
+                                onStatus && onStatus('The GPU returned invalid numbers; retrying this step…');
+                            }
+                        };
+                        return { ad };
+                    })();
+                    mainInst = { id, lowMemory, p };
+                    p.catch(() => { if (mainInst && mainInst.p === p) mainInst = null; });
+                    return (await p).ad;
+                }
+                const adLoad = (lowMemory, onStatus) => mainLoad('ad', lowMemory, onStatus);
+
+                // ---- image generation with an imported chunked SD 1.5 model ----
+                // o: { id, prompt, negative, steps, cfg, sampler, seed, init, strength, onProgress(step,total,msg), signal }
+                async function generateLocal(o) {
+                    checkPrompt(o.prompt);
+                    const say = (d, n, m) => o.onProgress && o.onProgress(d, n, m);
+                    say(0, 0, 'Loading the model… the first time takes a while');
+                    const ad = await mainLoad(o.id, false, m => say(0, 0, m));
+                    const M = ad.manifest, W = M.width, H = M.height, lh = H / 8, lw = W / 8, LN = 4 * lh * lw;
+                    const guidance = o.cfg ?? (M.defaults && M.defaults.guidance) ?? 7, useCfg = guidance > 1;
+                    say(0, 0, 'Reading the prompt…');
+                    const [cond] = await ad.encodePrompts([o.prompt || '']);
+                    const uncond = useCfg ? (await ad.encodePrompts([[o.negative, SAFE_NEG].filter(Boolean).join(', ')]))[0] : null;
+                    const seed = o.seed == null || o.seed < 0 ? Math.floor(Math.random() * 2 ** 31) : o.seed;
+                    const randn = rng(seed), sampler = o.sampler || 'dpmpp_2m_karras', karras = sampler.endsWith('karras');
+                    const steps = Math.max(1, Math.min(60, o.steps || (M.defaults && M.defaults.steps) || 20));
+                    const sch = SCHED.make(steps, 'linspace', karras);
+                    let start = 0, x = new Float32Array(LN);
+                    if (o.init) {
+                        if (!M.vae_encoder) throw new Error('This model folder has no image encoder, so it can’t start from a picture');
+                        const strength = Math.min(1, Math.max(0.05, o.strength ?? 0.6));
+                        start = Math.min(steps - 1, steps - Math.max(1, Math.round(steps * strength)));
+                        say(0, 0, 'Encoding the source image…');
+                        if (!ad._enc) {
+                            ad._enc = await ad._session({ model: await ad._getBytes(M.vae_encoder.file), data: M.vae_encoder.data ? { path: M.vae_encoder.data, data: await ad._getBytes(M.vae_encoder.data) } : null });
+                            ad._encWarm = false;
+                        }
+                        const src = flatten(o.init), sc = Math.max(W / src.width, H / src.height), cw = Math.ceil(src.width * sc), ch = Math.ceil(src.height * sc);
+                        const [c, cx] = canvas(W, H);
+                        cx.drawImage(resizeBitmap(src, cw, ch), (W - cw) / 2, (H - ch) / 2);
+                        const T = ad.ort.Tensor, inName = ad._enc.inputNames[0];
+                        const img = new T('float32', toCHW(cx.getImageData(0, 0, W, H), 0, 1), [1, 3, H, W]);
+                        if (!ad._encWarm) { const w = await ad._enc.run({ [inName]: img }); for (const k in w) w[k].dispose && w[k].dispose(); ad._encWarm = true; }   // first GPU run can be wrong
+                        const r = await ad._enc.run({ [inName]: img });
+                        const lat = r[ad._enc.outputNames[0]].data, noise = randn(LN), s0 = sch.sigmas[start];
+                        for (let i = 0; i < LN; i++) x[i] = lat[i] + noise[i] * s0;
+                    } else {
+                        const noise = randn(LN), s0 = sch.sigmas[0];
+                        for (let i = 0; i < LN; i++) x[i] = noise[i] * s0;
+                    }
+                    let old = null;
+                    const total = steps - start, t0 = performance.now();
+                    for (let i = start; i < steps; i++) {
+                        check(o.signal);
+                        const s = sch.sigmas[i], sn = sch.sigmas[i + 1], k = 1 / Math.sqrt(s * s + 1), t = sch.ts[i];
+                        const xin = new Float32Array(LN);
+                        for (let j = 0; j < LN; j++) xin[j] = x[j] * k;
+                        const ec = await ad._unet(xin, t, cond, 1);
+                        let eps = ec;
+                        if (useCfg) { const eu = await ad._unet(xin, t, uncond, 1); eps = new Float32Array(LN); for (let j = 0; j < LN; j++) eps[j] = eu[j] + guidance * (ec[j] - eu[j]); }
+                        const den = new Float32Array(LN);
+                        for (let j = 0; j < LN; j++) den[j] = x[j] - s * eps[j];
+                        if (sn === 0) x = den;
+                        else if (sampler === 'euler_a') {
+                            const up = Math.min(sn, Math.sqrt(sn * sn * (s * s - sn * sn) / (s * s))), down = Math.sqrt(sn * sn - up * up), nz = randn(LN);
+                            for (let j = 0; j < LN; j++) x[j] = x[j] + (x[j] - den[j]) / s * (down - s) + nz[j] * up;
+                        } else if (sampler.startsWith('dpmpp_2m')) {
+                            const tt = -Math.log(s), tn = -Math.log(sn), h = tn - tt, ratio = sn / s, em = -Math.expm1(-h);
+                            if (old && i > start) {
+                                const hl = tt + Math.log(sch.sigmas[i - 1]), r2 = hl / h, a1 = 1 + 1 / (2 * r2), a2 = 1 / (2 * r2);
+                                for (let j = 0; j < LN; j++) x[j] = ratio * x[j] + em * (a1 * den[j] - a2 * old[j]);
+                            } else for (let j = 0; j < LN; j++) x[j] = ratio * x[j] + em * den[j];
+                        } else for (let j = 0; j < LN; j++) x[j] = x[j] + (x[j] - den[j]) / s * (sn - s);
+                        old = den;
+                        const done = i - start + 1, per = (performance.now() - t0) / done;
+                        say(done, total, `Step ${done} / ${total} · ${(per / 1000).toFixed(1)} s per step`);
+                    }
+                    say(total, total, 'Decoding…');
+                    const [frame] = await ad.decode(x, { signal: o.signal });
+                    return { canvas: idToCanvas(frame), seed };
+                }
+                // Source image → SD latents (any SD 1.5 VAE encoder; uses the anime model's, 68 MB)
+                async function vaeEncode(src, W, H) {
+                    if (!(await modelStatus('vaeEnc')).ready) await download('vaeEnc');
+                    const r = await runner('vaeEnc', { pool: false });
+                    const f = flatten(src), sc = Math.max(W / f.width, H / f.height), cw = Math.ceil(f.width * sc), ch = Math.ceil(f.height * sc);
+                    const [c, x] = canvas(W, H);
+                    x.drawImage(resizeBitmap(f, cw, ch), (W - cw) / 2, (H - ch) / 2);
+                    const inp = toCHW(x.getImageData(0, 0, W, H), -1, 1);
+                    let lat;
+                    // scaled SD latents have a spread near 1; garbage from a flaky GPU run doesn't (see mainLoad)
+                    for (let tries = 0; ; tries++) {
+                        const res = await r.run({ sample: [inp, [1, 3, H, W]] });
+                        lat = Object.values(res)[0][0];
+                        let s = 0, q = 0;
+                        for (let i = 0; i < lat.length; i++) { lat[i] *= 0.18215; s += lat[i]; q += lat[i] * lat[i]; }
+                        const m = s / lat.length, sd = Math.sqrt(Math.max(0, q / lat.length - m * m));
+                        if (sd > 0.1 && sd < 4 && Math.abs(m) < 3) break;
+                        console.warn(`[AI Studio] invalid image encoding (mean ${m.toFixed(3)}, spread ${sd.toFixed(3)}), attempt ${tries + 1}`);
+                        if (tries >= 3) throw new Error('The GPU kept returning invalid numbers while encoding the image. Try restarting the browser.');
+                    }
+                    await release('vaeEnc');
+                    return lat;
+                }
+                // o: { prompt, negative, steps, guidance, seed, init (image), strength, smooth (1|2|4), lowMemory, onProgress(frac,msg), signal }
+                async function animate(o) {
+                    checkPrompt(o.prompt);
+                    const say = (f, m) => o.onProgress && o.onProgress(f, m);
+                    say(null, 'Loading the video model…');
+                    const ad = await adLoad(!!o.lowMemory, m => say(null, m));
+                    const M = ad.manifest, F = M.frames, h = M.height / 8, w = M.width / 8, per = F * 4 * h * w;
+                    const steps = Math.max(1, o.steps || M.defaults.steps), guidance = o.guidance ?? M.defaults.guidance;
+                    const seed = o.seed == null || o.seed < 0 ? Math.floor(Math.random() * 2 ** 31) : o.seed;
+                    const negative = [o.negative, SAFE_NEG].filter(Boolean).join(', ');
+                    let frames;
+                    const t0 = performance.now();
+                    const onStep = ({ step, total }) => { const s = (performance.now() - t0) / 1000 / step; say(step / (total + 1), `Step ${step} / ${total} · ${s.toFixed(0)} s per step`); };
+                    if (!o.init) {
+                        const r = await ad.generate({ prompt: o.prompt, negativePrompt: negative, steps, guidance, seed, signal: o.signal, onStep,
+                            onFrame: ({ frame, total }) => say(null, `Decoding frame ${frame} / ${total}…`) });
+                        frames = r.frames;
+                    } else {
+                        // image → video: every frame starts from the source's latents, partly re-noised
+                        say(null, 'Encoding the source image…');
+                        const lat = await vaeEncode(o.init, M.width, M.height);
+                        const sched = new AD.EulerScheduler(M.scheduler);
+                        sched.setTimesteps(steps);
+                        const strength = Math.min(1, Math.max(0.1, o.strength ?? 0.75));
+                        const start = Math.min(steps - 1, steps - Math.max(1, Math.round(steps * strength)));
+                        const noise = rng(seed)(per), x = new Float32Array(per), one = 4 * h * w, s0 = sched.sigmas[start];
+                        for (let f = 0; f < F; f++) for (let i = 0; i < one; i++) x[f * one + i] = lat[i] + noise[f * one + i] * s0;
+                        const cfg = guidance > 1;
+                        const [cond, uncond] = await ad.encodePrompts(cfg ? [o.prompt || '', negative] : [o.prompt || '']);
+                        const scaled = new Float32Array(per), total = steps - start;
+                        for (let i = start; i < steps; i++) {
+                            check(o.signal);
+                            const sc = sched.inputScale(i), t = sched.timesteps[i];
+                            for (let k = 0; k < per; k++) scaled[k] = x[k] * sc;
+                            let eps;
+                            if (!cfg) eps = await ad._unet(scaled, t, cond, 1);
+                            else {
+                                const ec = await ad._unet(scaled, t, cond, 1), eu = await ad._unet(scaled, t, uncond, 1);
+                                eps = new Float32Array(per);
+                                for (let k = 0; k < per; k++) eps[k] = eu[k] + guidance * (ec[k] - eu[k]);
+                            }
+                            sched.step(i, eps, x);
+                            onStep({ step: i - start + 1, total });
+                        }
+                        frames = await ad.decode(x, { signal: o.signal, onFrame: ({ frame, total: n }) => say(null, `Decoding frame ${frame} / ${n}…`) });
+                    }
+                    say(null, 'Encoding the video…');
+                    const enc = await makeEncoder(M.width, M.height, M.fps);
+                    const [c, cx] = canvas(M.width, M.height);
+                    for (let i = 0; i < frames.length; i++) { cx.putImageData(frames[i], 0, 0); await enc.add(c, i * 1e6 / M.fps); }
+                    let blob = await enc.finish();
+                    if (o.smooth > 1) {
+                        if (!(await modelStatus('rife')).ready) { say(null, 'Downloading the frame interpolator…'); await download('rife'); }
+                        await adUnload();   // free GPU memory for RIFE; the video model reloads next time
+                        blob = (await smoothVideo(blob, { factor: o.smooth, mode: 'smooth', maxSide: Math.max(M.width, M.height), signal: o.signal,
+                            onProgress: (f, n) => say(f, `Smoothing frame ${n}…`) })).blob;
+                    }
+                    return { blob, width: M.width, height: M.height, seed, frames: frames.length * (o.smooth || 1) };
+                }
+
                 return {
                     MODELS, SD, FILES, CPU_POOL,
                     modelStatus, anyInstalled, download, cancelDownload, loadFromFiles, removeModel, fileList,
                     gpuWanted, setGpuWanted, gpuInfo, stopAll, release,
                     upscale, erase, animeStyle, depthMap, depthToCanvas, makeParallax, parallaxVideo, smoothVideo,
                     generate, checkPrompt, resizeBitmap, flatten,
-                    _test: { WebM, SCHED, StudioEngine, videoFrames, toCHW, fromCHW },
+                    adStatus, adImport, adRemove, adRuntime, animate,
+                    sdList, bStatus, bImport, bRemove, generateLocal,
+                    makeEncoder, videoFrames, repairVideo, videoTiming, videoMotion,
+                    _test: { WebM, SCHED, StudioEngine, videoFrames, toCHW, fromCHW, mainLoad },
                 };
             })();
 
@@ -8491,6 +9957,8 @@
             const _asMB = b => b >= 1e9 ? (b / 1e9).toFixed(2) + ' GB' : Math.max(1, Math.round(b / 1e6)) + ' MB';
             const AS_TOOLS = {
                 create:  { label: 'Create', kind: null, tag: 'ai-generated', run: 'Generate' },
+                animate: { label: 'Animate', kind: null, tag: 'ai-animated', run: 'Animate' },
+                crop:    { label: 'Crop', kind: 'image', tag: 'cropped', run: 'Crop' },
                 upscale: { label: 'Upscale & clean', kind: 'image', tag: 'ai-upscaled', run: 'Upscale' },
                 erase:   { label: 'Erase objects', kind: 'image', tag: 'ai-erased', run: 'Erase painted area' },
                 anime:   { label: 'Anime style', kind: 'image', tag: 'ai-anime', run: 'Apply style' },
@@ -8512,11 +9980,11 @@
                 const img = imageId != null && db.getImageById(imageId);
                 await aiStudioTool(tool || (img ? (img.type === 'video' ? 'video' : 'upscale') : _as.tool));
             }
-            function openAiStudioFromPreview() {
+            function openAiStudioFromPreview(tool) {
                 const img = previewImages[previewIndex];
                 if (!img) return;
                 closeImagePreview();
-                openAiStudio(null, img.id);
+                openAiStudio(tool || null, img.id);
             }
             async function closeAiStudio() {
                 if (_as.busy && !(await showConfirm('Stop the running job?', { message: 'Closing the studio cancels it.', confirmText: 'Stop and close', danger: true }))) return;
@@ -8562,7 +10030,7 @@
                 if (_as.src && _as.src.url) URL.revokeObjectURL(_as.src.url);
                 s.url = URL.createObjectURL(s.blob);
                 _as.src = s;
-                _as.result = null; _as.depth = null; _as.eraseUndo = []; _as.strokes = [];
+                _as.result = null; _as.depth = null; _as.eraseUndo = []; _as.strokes = []; _as.crop = null;
                 _asStopPreview();
                 _asRenderSource();
                 _asRenderStage();
@@ -8581,9 +10049,9 @@
             function aiStudioClearSource() { _as.src = null; _as.result = null; _asStopPreview(); _asRenderSource(); _asRenderStage(); _asUpdateRun(); }
             function _asRenderSource() {
                 const t = AS_TOOLS[_as.tool], box = _asEl('asSource');
-                box.classList.toggle('hidden', !t.kind && _as.tool !== 'create');
+                box.classList.toggle('hidden', !t.kind && _as.tool !== 'create' && _as.tool !== 'animate');
                 const s = _as.src;
-                const what = t.kind === 'video' ? 'a video' : t.kind === 'image' ? 'an image' : 'a source image (optional, for image → image)';
+                const what = t.kind === 'video' ? 'a video' : t.kind === 'image' ? 'an image' : `a source image (optional, for image → ${_as.tool === 'animate' ? 'video' : 'image'})`;
                 _asEl('asSourceInfo').innerHTML = s
                     ? `<b>${_asEsc(s.name)}</b><span>${s.kind === 'image' ? `${s.w}×${s.h}` : 'video'}${s.id != null ? ' · from library' : ' · not saved'}</span>`
                     : `<b>No source</b><span>Choose ${what}</span>`;
@@ -8627,14 +10095,15 @@
                 _asSetOpt(el.id, v);
                 const out = _asEl(el.id + 'Out');
                 if (out) out.textContent = _AS_FMT[el.id] ? _AS_FMT[el.id](v) : v;
-                if (el.id === 'asModel') { _asRenderControls(); _asRefreshNeed(); }
+                if (el.id === 'asModel' || el.id === 'asSdModel') { _asRenderControls(); _asRefreshNeed(); }
                 if (el.id === 'asUpModel' || el.id === 'asStyle') _asRefreshNeed();
-                if (el.id === 'asUseSrc') _asRenderControls();
+                if (el.id === 'asCropAspect') _asCropApplyAspect();
+                if (el.id === 'asUseSrc' || el.id === 'asAdUseSrc') { _asRenderControls(); _asUpdateRun(); }
                 if (_as.tool === 'depth' && ['asMotion', 'asAmount', 'asFocus'].includes(el.id)) {/* live preview reads these */}
             }
             function _asCurrentModel() {
                 switch (_as.tool) {
-                    case 'create': return _asOpt('asModel', 'turbo');
+                    case 'create': return null;
                     case 'upscale': return _asOpt('asUpModel', 'upav3');
                     case 'erase': return 'migan';
                     case 'anime': return _asOpt('asStyle', 'hayao');
@@ -8647,19 +10116,34 @@
                 const el = _asEl('asControls'), t = _as.tool;
                 let h = '';
                 if (t === 'create') {
-                    const m = _asOpt('asModel', 'turbo'), sd = AiStudio.SD[m], turbo = m === 'turbo';
-                    h += _asField('Model', _asSelect('asModel', [['turbo', 'SD-Turbo · fast, general'], ['ds8', 'DreamShaper 8 · realistic'], ['aa', 'Anime Anything · anime']], m));
-                    h += _asField('Prompt', `<textarea id="asPrompt" rows="4" placeholder="${turbo ? 'a cinematic photo of a fox in a snowy forest, golden hour' : (m === 'aa' ? '1girl, silver hair, kimono, cherry blossoms, masterpiece, best quality' : 'portrait photo of a woman, natural light, 85mm, detailed skin')}" oninput="_asOnChange(this)">${_asEsc(_asOpt('asPrompt', ''))}</textarea>`);
-                    if (!turbo) h += _asField('Negative prompt', `<textarea id="asNeg" rows="2" oninput="_asOnChange(this)" placeholder="blurry, lowres, bad anatomy, extra fingers, watermark">${_asEsc(_asOpt('asNeg', 'blurry, lowres, bad anatomy, bad hands, extra fingers, watermark, text, jpeg artifacts'))}</textarea>`);
-                    const sizes = turbo ? [['512x512', '512 × 512 (square)']] : [['512x768', '512 × 768 (portrait)'], ['512x512', '512 × 512 (square)'], ['768x512', '768 × 512 (landscape)'], ['576x832', '576 × 832 (tall)'], ['640x640', '640 × 640']];
-                    const sizeVal = _asOpt('asSize' + m, sizes[0][0]);
-                    h += `<div class="as-row">${_asField('Size', _asSelect('asSize' + m, sizes, sizeVal))}${_asField('Steps', _asSelect('asSteps' + m, (turbo ? [1, 2, 3, 4] : [8, 12, 16, 20, 25, 30, 40]).map(n => [n, n]), _asOpt('asSteps' + m, sd.steps)))}</div>`;
-                    if (!turbo) h += `<div class="as-row">${_asField('Guidance', _asRange('asCfg', 1.5, 12, 0.5, _asOpt('asCfg', 7), _AS_FMT.asCfg))}${_asField('Sampler', _asSelect('asSampler', [['dpmpp_2m_karras', 'DPM++ 2M Karras'], ['euler_a', 'Euler a'], ['euler', 'Euler']], _asOpt('asSampler', 'dpmpp_2m_karras')))}</div>`;
+                    const list = _as.sdList || [], m = list.find(x => x.id === _asOpt('asSdModel', '')) || list[0];
+                    if (list.length) h += _asField('Model', `<div class="as-seed">${_asSelect('asSdModel', list.map(x => [x.id, `${x.name.replace(/\s*\(SD1\.5.*$/, '')} · ${x.width}×${x.height}`]), m ? m.id : '')}<button class="at-secondary" title="Import another model folder" onclick="_asEl('asAdFolder').click()">＋</button></div>`);
+                    const anime = m && /any|anime/i.test(m.name);
+                    h += _asField('Prompt', `<textarea id="asPrompt" rows="4" placeholder="${anime ? '1girl, silver hair, kimono, cherry blossoms, masterpiece, best quality' : 'portrait photo of a woman, natural light, 85mm, detailed skin'}" oninput="_asOnChange(this)">${_asEsc(_asOpt('asPrompt', ''))}</textarea>`);
+                    h += _asField('Negative prompt', `<textarea id="asNeg" rows="2" oninput="_asOnChange(this)" placeholder="blurry, lowres, bad anatomy, extra fingers, watermark">${_asEsc(_asOpt('asNeg', 'blurry, lowres, bad anatomy, bad hands, extra fingers, watermark, text, jpeg artifacts'))}</textarea>`);
+                    h += `<div class="as-row">${_asField('Steps', _asSelect('asSdSteps', [8, 12, 16, 20, 25, 30, 40].map(n => [n, n]), _asOpt('asSdSteps', 20)))}${_asField('Sampler', _asSelect('asSampler', [['dpmpp_2m_karras', 'DPM++ 2M Karras'], ['euler_a', 'Euler a'], ['euler', 'Euler']], _asOpt('asSampler', 'dpmpp_2m_karras')))}</div>`;
+                    h += _asField('Guidance', _asRange('asCfg', 1.5, 12, 0.5, _asOpt('asCfg', 7), _AS_FMT.asCfg));
                     h += _asField('Seed', `<div class="as-seed"><input id="asSeed" type="number" min="-1" step="1" value="${_asEsc(_asOpt('asSeed', -1))}" oninput="_asOnChange(this)"><button class="at-secondary" title="Random each time" onclick="_asEl('asSeed').value=-1;_asOnChange(_asEl('asSeed'))">🎲</button><button class="at-secondary" id="asSeedReuse" title="Reuse the last seed" onclick="_asReuseSeed()">↺</button></div>`, '−1 = random');
                     const useSrc = !!_asOpt('asUseSrc', false);
                     h += `<label class="as-check"><input type="checkbox" id="asUseSrc" ${useSrc ? 'checked' : ''} onchange="_asOnChange(this)"> Start from the source image (image → image)</label>`;
-                    if (useSrc) h += _asField('Change amount', _asRange('asI2i', 0.1, 1, 0.05, _asOpt('asI2i', turbo ? 0.5 : 0.6), _AS_FMT.asI2i), 'low = stay close to the source');
-                    h += `<p class="as-note">Runs on your GPU with WebGPU; nothing leaves this computer. Adult content is allowed; prompts describing minors are refused.</p>`;
+                    if (useSrc) h += _asField('Change amount', _asRange('asI2i', 0.1, 1, 0.05, _asOpt('asI2i', 0.6), _AS_FMT.asI2i), 'low = stay close to the source');
+                    h += `<p class="as-note">${m ? `${m.width}×${m.height}; each size is its own model folder. ` : ''}Runs on your GPU with WebGPU; nothing leaves this computer. Adult content is allowed; prompts describing minors are refused.${/Linux/.test(navigator.userAgent) ? ' On Linux with an Intel GPU, start Chromium with <code>INTEL_DEBUG=sync</code> in its environment, or the output can come out as noise (an Intel driver bug).' : ''}</p>`;
+                } else if (t === 'animate') {
+                    const st = _as.adSt || {};
+                    h += _asField('Prompt', `<textarea id="asAdPrompt" rows="4" placeholder="a girl with long hair walking through falling cherry blossoms, wind, cinematic" oninput="_asOnChange(this)">${_asEsc(_asOpt('asAdPrompt', ''))}</textarea>`);
+                    if ((st.guidance || 1) > 1) h += _asField('Negative prompt', `<textarea id="asAdNeg" rows="2" oninput="_asOnChange(this)">${_asEsc(_asOpt('asAdNeg', 'blurry, lowres, bad anatomy, watermark'))}</textarea>`);
+                    h += `<div class="as-row">${_asField('Steps', _asSelect('asAdSteps', [1, 2, 4, 8].map(n => [n, n + (n === (st.steps || 4) ? ' (model default)' : '')]), _asOpt('asAdSteps', st.steps || 4)))}${_asField('Smoothing', _asSelect('asAdSmooth', [[1, `Off (${st.fps || 8} fps)`], [2, `RIFE ×2 (${(st.fps || 8) * 2} fps)`], [4, `RIFE ×4 (${(st.fps || 8) * 4} fps)`]], _asOpt('asAdSmooth', 2)))}</div>`;
+                    h += _asField('Seed', `<div class="as-seed"><input id="asAdSeed" type="number" min="-1" step="1" value="${_asEsc(_asOpt('asAdSeed', -1))}" oninput="_asOnChange(this)"><button class="at-secondary" title="Random each time" onclick="_asEl('asAdSeed').value=-1;_asOnChange(_asEl('asAdSeed'))">🎲</button><button class="at-secondary" title="Reuse the last seed" onclick="if(_as.lastAdSeed!=null){_asEl('asAdSeed').value=_as.lastAdSeed;_asOnChange(_asEl('asAdSeed'))}">↺</button></div>`, '−1 = random');
+                    const useSrc = !!_asOpt('asAdUseSrc', false);
+                    h += `<label class="as-check"><input type="checkbox" id="asAdUseSrc" ${useSrc ? 'checked' : ''} onchange="_asOnChange(this)"> Start from the source image (image → video)</label>`;
+                    if (useSrc) h += _asField('Change amount', _asRange('asAdStrength', 0.25, 1, 0.05, _asOpt('asAdStrength', 0.75), v => Math.round(v * 100) + '%'), 'low = stays closer to the picture, less motion');
+                    h += `<label class="as-check"><input type="checkbox" id="asAdLowMem" ${_asOpt('asAdLowMem', false) ? 'checked' : ''} onchange="_asOnChange(this)"> Low-memory mode (slower; try if it runs out of GPU memory)</label>`;
+                    h += `<p class="as-note">${st.installed ? `${_asEsc(st.name || 'AnimateDiff')} · ${st.frames} frames · ${st.width}×${st.height}. ` : ''}Runs on your GPU with WebGPU. The first run prepares the model and takes several minutes. Prompts describing minors are refused.${/Linux/.test(navigator.userAgent) ? ' On Linux with an Intel GPU, start Chromium with <code>INTEL_DEBUG=sync</code> in its environment, or the output can come out as noise (an Intel driver bug).' : ''}</p>`;
+                } else if (t === 'crop') {
+                    h += _asField('Aspect ratio', _asSelect('asCropAspect', AS_CROP_ASPECTS.map(([v, l]) => [v, l]), _asOpt('asCropAspect', 'free')));
+                    h += `<div class="as-btnrow"><button class="at-secondary" onclick="aiStudioCropFlip()" title="Swap width and height of the ratio">⇄ Portrait / landscape</button><button class="at-secondary" onclick="aiStudioCropReset()">Reset</button></div>`;
+                    h += _asField('Selection (px)', `<div class="as-crop-nums">${['x', 'y', 'w', 'h'].map(k => `<input type="number" id="asCrop_${k}" min="${k === 'w' || k === 'h' ? 1 : 0}" step="1" title="${{ x: 'Left', y: 'Top', w: 'Width', h: 'Height' }[k]}" placeholder="${k}" onchange="aiStudioCropNum('${k}', this.value)">`).join('')}</div>`, 'left · top · width · height');
+                    h += `<p class="as-note">Drag the corners or edges to resize, drag inside to move, or drag on the picture to draw a new box. Arrow keys nudge it (Shift = 10 px).</p>`;
                 } else if (t === 'upscale') {
                     h += _asField('Model', _asSelect('asUpModel', [['upav3', 'Anime / illustration · fast'], ['up6b', 'Anime / illustration · best (slow)'], ['upx4', 'Photo / general']], _asOpt('asUpModel', 'upav3')));
                     h += _asField('Output size', _asSelect('asScale', [[1, '1× · clean up only (denoise, de-JPEG)'], [2, '2× larger'], [3, '3× larger'], [4, '4× larger']], _asOpt('asScale', 2)));
@@ -8695,7 +10179,40 @@
             async function _asRefreshNeed() {
                 const need = _asEl('asNeed'), model = _asCurrentModel();
                 if (_as.tool === 'models') { need.innerHTML = ''; need.classList.add('hidden'); await _asRenderModels(); return; }
-                if (!model) { need.classList.add('hidden'); return; }
+                if (_as.tool === 'create') {
+                    const list = _as.sdList = await AiStudio.sdList();
+                    const rt = (await AiStudio.adStatus()).runtime;
+                    _as.ready = list.length > 0 && !rt.length;
+                    _asRenderControls();
+                    if (_as.ready) { need.classList.add('hidden'); need.innerHTML = ''; _asUpdateRun(); return; }
+                    const g = await AiStudio.gpuInfo();
+                    const gpuMsg = !g.available ? '<p class="as-warn">WebGPU isn\u2019t available in this browser, so image generation can\u2019t run here (see chrome://gpu).</p>' : !g.f16 ? '<p class="as-warn">Your GPU doesn\u2019t report fp16 (shader-f16) support, which these models need.</p>' : '';
+                    need.classList.remove('hidden');
+                    need.innerHTML = !list.length
+                        ? `<p><b>Image models</b> are the folders AnimateDiffPort built for fm7, in <b>AnimateDiffPort/web</b>: <b>models_sd_ds8…</b> (DreamShaper 8, realistic) and <b>models_sd_anyv5…</b> (Anything V5, anime). Each size (512×512, 512×768 portrait, 768×512 landscape) is its own folder of about 2 GB. Import the ones you want; fm7 copies them into this browser.</p>${gpuMsg}
+                           <div class="as-btnrow"><button class="at-primary" onclick="_asEl('asAdFolder').click()">Import model folder…</button></div>`
+                        : `<p>The WebGPU runtime (29 MB) needs a one-time download.</p>${gpuMsg}<div class="as-btnrow"><button class="at-primary" onclick="aiStudioAdRuntime()">Download</button></div>`;
+                    need.innerHTML += `<div class="hidden" id="asDl"><div class="at-progress"><div id="asDlBar"></div></div><div class="at-status"><span id="asDlMsg"></span></div></div>`;
+                    _asUpdateRun();
+                    return;
+                }
+                if (_as.tool === 'animate') {
+                    const st = _as.adSt = await AiStudio.adStatus();
+                    _as.ready = st.ready;
+                    _asRenderControls();
+                    if (st.ready) { need.classList.add('hidden'); need.innerHTML = ''; _asUpdateRun(); return; }
+                    const g = await AiStudio.gpuInfo();
+                    const gpuMsg = !g.available ? '<p class="as-warn">WebGPU isn\u2019t available in this browser, so video generation can\u2019t run here (see chrome://gpu).</p>' : !g.f16 ? '<p class="as-warn">Your GPU doesn\u2019t report fp16 (shader-f16) support, which these models need.</p>' : '';
+                    need.classList.remove('hidden');
+                    need.innerHTML = !st.installed
+                        ? `<p><b>AnimateDiff</b> uses the models you built with AnimateDiffPort. Choose its <b>web/models</b> folder (the one with manifest.json, about 2.9 GB). fm7 copies them into this browser once; after that the folder isn\u2019t needed.</p>${gpuMsg}
+                           <div class="as-btnrow"><button class="at-primary" onclick="_asEl('asAdFolder').click()">Choose models folder…</button></div>`
+                        : `<p>The WebGPU runtime (29 MB) needs a one-time download.</p>${gpuMsg}<div class="as-btnrow"><button class="at-primary" onclick="aiStudioAdRuntime()">Download</button></div>`;
+                    need.innerHTML += `<div class="hidden" id="asDl"><div class="at-progress"><div id="asDlBar"></div></div><div class="at-status"><span id="asDlMsg"></span></div></div>`;
+                    _asUpdateRun();
+                    return;
+                }
+                if (!model) { _as.ready = true; need.classList.add('hidden'); _asUpdateRun(); return; }
                 const st = await AiStudio.modelStatus(model);
                 _as.ready = st.ready;
                 if (st.ready) { need.classList.add('hidden'); need.innerHTML = ''; }
@@ -8746,11 +10263,20 @@
                 let rows = '';
                 for (const [k, m] of Object.entries(AiStudio.MODELS)) {
                     const st = await AiStudio.modelStatus(k);
+                    if (m.sd && !st.installed) continue;   // superseded by the imported chunked models (these hang Intel GPUs)
                     rows += `<tr><td>${_asEsc(m.name)}${m.gpuOnly ? ' <span class="as-pill">WebGPU</span>' : ''}</td><td>${_asMB(st.bytes)}</td>
                         <td>${st.installed ? '<span class="as-ok">Installed</span>' : '<span class="as-dim">Not installed</span>'}</td>
                         <td class="as-tdbtn">${st.installed ? `<button class="at-secondary" onclick="aiStudioRemove('${k}')">Remove</button>` : `<button class="at-secondary" onclick="aiStudioDownloadFromList('${k}')">Download</button>`}
                         <details class="as-files"><summary>Files</summary>${AiStudio.fileList(k).map(f => `<div><a href="${f.url}" target="_blank" rel="noopener">${_asEsc(f.name)}</a> <span>${_asMB(f.size)}</span></div>`).join('')}</details></td></tr>`;
                 }
+                for (const x of await AiStudio.sdList()) rows += `<tr><td>${_asEsc(x.name)} <span class="as-pill">WebGPU</span><div class="as-dim" style="font-size:0.86em">image model built with AnimateDiffPort</div></td><td>${_asMB(x.bytes)}</td>
+                    <td><span class="as-ok">Installed</span></td><td class="as-tdbtn"><button class="at-secondary" onclick="aiStudioSdRemove('${x.id}')">Remove</button></td></tr>`;
+                rows += `<tr><td>Image model (SD 1.5) <span class="as-pill">WebGPU</span><div class="as-dim" style="font-size:0.86em">AnimateDiffPort/web/models_sd_… folders, ≈2 GB each</div></td><td></td><td></td>
+                    <td class="as-tdbtn"><button class="at-secondary" onclick="_asEl('asAdFolder').click()">Import folder…</button></td></tr>`;
+                const ad = await AiStudio.adStatus();
+                rows += `<tr><td>AnimateDiff video${ad.installed ? ` · ${_asEsc(ad.name || '')}` : ''} <span class="as-pill">WebGPU</span><div class="as-dim" style="font-size:0.86em">built locally with AnimateDiffPort</div></td><td>${ad.installed ? _asMB(ad.bytes) : '≈2.9 GB'}</td>
+                    <td>${ad.installed ? '<span class="as-ok">Installed</span>' : '<span class="as-dim">Not installed</span>'}</td>
+                    <td class="as-tdbtn">${ad.installed ? `<button class="at-secondary" onclick="aiStudioAdRemove()">Remove</button> ` : ''}<button class="at-secondary" onclick="_asEl('asAdFolder').click()">${ad.installed ? 'Re-import…' : 'Import folder…'}</button></td></tr>`;
                 let est = '';
                 try { const e = await navigator.storage.estimate(); est = `Browser storage used: ${_asMB(e.usage || 0)} of ${_asMB(e.quota || 0)} available.`; } catch (_) {}
                 view.innerHTML = `<div class="as-models">
@@ -8760,6 +10286,47 @@
                     <p class="as-note">${est} Models are downloaded from Hugging Face once and kept in this browser. Offline: download the listed files elsewhere and use “Load from files…” in the tool (files are matched by size).</p>
                     <div id="asDl" class="hidden"><div class="at-progress"><div id="asDlBar"></div></div><div class="at-status"><span id="asDlMsg"></span><button class="at-link" onclick="AiStudio.cancelDownload()">Cancel</button></div></div>
                 </div>`;
+            }
+            async function aiStudioAdImport(input) {
+                const files = [...input.files]; input.value = '';
+                if (!files.length) return;
+                _as.busy = true; _asUpdateRun();
+                const box = _asEl('asDl'); if (box) box.classList.remove('hidden');
+                _asProgress(0, 'Importing the model folder…');
+                try {
+                    const imported = await AiStudio.bImport(files, (got, total, file) => {
+                        const f = total ? got / total : 0, msg = `Importing ${_asMB(got)} / ${_asMB(total)} · ${file}`;
+                        _asProgress(f, msg);
+                        const bar = _asEl('asDlBar'), m = _asEl('asDlMsg');
+                        if (bar) bar.style.width = (f * 100).toFixed(1) + '%';
+                        if (m) m.textContent = msg;
+                    });
+                    if (imported.runtime.length) { _asProgress(null, 'Downloading the WebGPU runtime…'); await AiStudio.adRuntime(); }
+                    if (imported.id !== 'ad') _asSetOpt('asSdModel', imported.id);
+                    _asProgress(1, `${imported.name || 'Model'} imported`);
+                    if (imported.id === 'ad' && _as.tool === 'create') await aiStudioTool('animate');
+                    else if (imported.id !== 'ad' && _as.tool === 'animate') await aiStudioTool('create');
+                } catch (e) { _asProgress(0, 'Import failed'); showNotify('Import failed', { message: e.message, type: 'error' }); }
+                finally { _as.busy = false; }
+                await _asRefreshNeed();
+                if (_as.tool === 'models') _asRenderModels();
+            }
+            async function aiStudioAdRuntime() {
+                _as.busy = true;
+                try { await AiStudio.adRuntime((got, total) => _asProgress(total ? got / total : null, `Downloading ${_asMB(got)} / ${_asMB(total)}`)); }
+                catch (e) { showNotify('Download failed', { message: e.message, type: 'error' }); }
+                finally { _as.busy = false; }
+                await _asRefreshNeed();
+            }
+            async function aiStudioSdRemove(id) {
+                if (!(await showConfirm('Remove this image model?', { message: 'It\u2019ll be deleted from this browser. You can import the folder again later.', confirmText: 'Remove', danger: true }))) return;
+                await AiStudio.bRemove(id);
+                _asRenderModels();
+            }
+            async function aiStudioAdRemove() {
+                if (!(await showConfirm('Remove AnimateDiff models?', { message: 'They\u2019ll be deleted from this browser. You can import them again from the AnimateDiffPort folder.', confirmText: 'Remove', danger: true }))) return;
+                await AiStudio.adRemove();
+                _asRenderModels();
             }
             async function aiStudioDownloadFromList(k) { await aiStudioDownload(k); _asRenderModels(); }
             async function aiStudioRemove(k) {
@@ -8776,6 +10343,7 @@
                 let ok = !_as.busy && _as.ready;
                 if (t.kind && !_as.src) ok = false;
                 if (_as.tool === 'create' && _asOpt('asUseSrc', false) && !(_as.src && _as.src.kind === 'image')) ok = false;
+                if (_as.tool === 'animate' && _asOpt('asAdUseSrc', false) && !(_as.src && _as.src.kind === 'image')) ok = false;
                 if (_as.tool === 'erase' && !_as.strokes.length) ok = false;
                 btn.disabled = !ok;
                 const eu = _asEl('asEraseUndo'); if (eu) eu.disabled = !_as.eraseUndo.length;
@@ -8788,7 +10356,14 @@
                 _asRenderActions();
                 if (_as.tool === 'models') { _asRenderModels(); return; }
                 if (_as.tool === 'erase' && s && !r) { _asRenderEraseCanvas(); return; }
+                if (_as.tool === 'crop' && s && !r) { _asRenderCropCanvas(); return; }
+                if (_as.tool === 'crop' && r) { view.innerHTML = `<div class="as-single"><img src="${r.url}" alt=""></div><p class="as-meta">${r.w}×${r.h} · cropped from ${s.w}×${s.h}</p>`; return; }
                 if (_as.tool === 'depth' && _as.px && !r) { view.innerHTML = ''; view.appendChild(_as.px.canvas); _as.px.canvas.className = 'as-px'; _asStartPreview(); return; }
+                if (_as.tool === 'animate') {
+                    view.innerHTML = r ? `<div class="as-single"><video src="${r.url}" controls autoplay loop muted playsinline></video></div><p class="as-meta">${r.w}×${r.h} · seed ${_as.lastAdSeed}</p>`
+                        : `<div class="as-empty">${s && _asOpt('asAdUseSrc', false) ? `<img src="${s.url}" class="as-ghost">` : ''}<p>Describe a short clip and press <b>Animate</b>.</p></div>`;
+                    return;
+                }
                 if (_as.tool === 'create') {
                     const strip = _as.gallery.length ? `<div class="as-strip">${_as.gallery.map((g, i) => `<img src="${g.url}" class="${r && r.url === g.url ? 'on' : ''}" onclick="aiStudioShowGen(${i})" title="seed ${g.seed}">`).join('')}</div>` : '';
                     view.innerHTML = r ? `<div class="as-single"><img src="${r.url}" alt=""></div>${strip}` : `<div class="as-empty">${s && _asOpt('asUseSrc', false) ? `<img src="${s.url}" class="as-ghost">` : ''}<p>Describe an image and press <b>Generate</b>.</p></div>${strip}`;
@@ -8818,12 +10393,12 @@
             function _asRenderActions() {
                 const r = _as.result, el = _asEl('asActions');
                 if (!r || _as.tool === 'models') { el.innerHTML = ''; return; }
-                const canReplace = _as.src && _as.src.id != null && _as.src.kind === r.kind && _as.tool !== 'create' && db.getImageById(_as.src.id);
+                const canReplace = _as.src && _as.src.id != null && _as.src.kind === r.kind && _as.tool !== 'create' && _as.tool !== 'animate' && db.getImageById(_as.src.id);
                 el.innerHTML = `<button class="at-primary" onclick="aiStudioSave(false)">Save to library</button>
                     ${canReplace ? `<button class="at-secondary" onclick="aiStudioSave(true)" title="Overwrite the original; rating and history are kept">Replace original</button>` : ''}
                     <button class="at-secondary" onclick="aiStudioDownloadResult()">Download</button>
                     ${r.kind === 'image' ? `<button class="at-secondary" onclick="aiStudioUseResult()">Use as source</button>` : ''}
-                    ${_as.tool !== 'create' ? `<button class="at-link" onclick="_as.result=null;_asRenderStage()">Discard</button>` : ''}`;
+                    ${_as.tool !== 'create' && _as.tool !== 'animate' ? `<button class="at-link" onclick="_as.result=null;_asRenderStage()">Discard</button>` : ''}`;
             }
 
             // ---- erase canvas ----
@@ -8871,6 +10446,143 @@
                 _asUpdateRun();
             }
 
+            // ---- crop ----
+            const AS_CROP_ASPECTS = [['free', 'Free'], ['orig', 'Original'], ['1:1', '1 : 1 (square)'], ['4:5', '4 : 5'], ['2:3', '2 : 3'], ['3:4', '3 : 4'], ['9:16', '9 : 16 (phone)'], ['5:4', '5 : 4'], ['3:2', '3 : 2'], ['4:3', '4 : 3'], ['16:9', '16 : 9 (wide)']];
+            function _asCropRatio() {
+                const a = _asOpt('asCropAspect', 'free'), s = _as.src;
+                if (a === 'free' || !s) return 0;
+                if (a === 'orig') return s.w / s.h;
+                const [w, h] = a.split(':').map(Number);
+                return w / h;
+            }
+            // largest box of the current ratio, centred on the old box (or the image)
+            function _asCropApplyAspect() {
+                const s = _as.src; if (!s) return;
+                const r = _asCropRatio(), old = _as.crop || { x: 0, y: 0, w: s.w, h: s.h };
+                if (r) {
+                    let w = old.w, h = Math.round(w / r);
+                    if (h > old.h) { h = old.h; w = Math.round(h * r); }
+                    if (w > s.w) { w = s.w; h = Math.round(w / r); }
+                    if (h > s.h) { h = s.h; w = Math.round(h * r); }
+                    w = Math.max(1, w); h = Math.max(1, h);
+                    const cx = old.x + old.w / 2, cy = old.y + old.h / 2;
+                    _as.crop = { x: Math.round(Math.min(s.w - w, Math.max(0, cx - w / 2))), y: Math.round(Math.min(s.h - h, Math.max(0, cy - h / 2))), w, h };
+                }
+                _asCropDraw();
+            }
+            function aiStudioCropFlip() {
+                let a = _asOpt('asCropAspect', 'free');
+                if (a === 'orig' && _as.src) { const g = (p, q) => q ? g(q, p % q) : p, d = g(_as.src.w, _as.src.h); a = `${_as.src.w / d}:${_as.src.h / d}`; }
+                if (/^\d+:\d+$/.test(a)) {
+                    const [w, h] = a.split(':'), f = `${h}:${w}`;
+                    if (!AS_CROP_ASPECTS.some(([v]) => v === f)) AS_CROP_ASPECTS.push([f, `${h} : ${w}`]);
+                    _asSetOpt('asCropAspect', f);
+                    _asRenderControls();
+                    // start from the full image so the flipped box can be as large as possible
+                    _as.crop = null;
+                } else if (_as.crop) {
+                    const c = _as.crop, s = _as.src;
+                    _as.crop = { x: c.x, y: c.y, w: Math.min(c.h, s.w), h: Math.min(c.w, s.h) };
+                }
+                _asCropApplyAspect();
+            }
+            function aiStudioCropReset() { _as.crop = null; _asCropApplyAspect(); }
+            function aiStudioCropNum(k, v) {
+                const s = _as.src; if (!s) return;
+                const c = Object.assign({ x: 0, y: 0, w: s.w, h: s.h }, _as.crop), r = _asCropRatio();
+                v = Math.round(+v) || 0;
+                if (k === 'x') c.x = Math.min(Math.max(0, v), s.w - c.w);
+                if (k === 'y') c.y = Math.min(Math.max(0, v), s.h - c.h);
+                if (k === 'w') { c.w = Math.min(Math.max(1, v), s.w - c.x); if (r) { c.h = Math.round(c.w / r); if (c.y + c.h > s.h) { c.h = s.h - c.y; c.w = Math.round(c.h * r); } } }
+                if (k === 'h') { c.h = Math.min(Math.max(1, v), s.h - c.y); if (r) { c.w = Math.round(c.h * r); if (c.x + c.w > s.w) { c.w = s.w - c.x; c.h = Math.round(c.w / r); } } }
+                c.w = Math.max(1, c.w); c.h = Math.max(1, c.h);
+                _as.crop = c;
+                _asCropDraw();
+            }
+            function _asCropDraw() {
+                const s = _as.src, c = _as.crop || (s && { x: 0, y: 0, w: s.w, h: s.h });
+                if (!c) return;
+                const box = _asEl('asCropBox');
+                if (box) Object.assign(box.style, { left: c.x / s.w * 100 + '%', top: c.y / s.h * 100 + '%', width: c.w / s.w * 100 + '%', height: c.h / s.h * 100 + '%' });
+                for (const k of ['x', 'y', 'w', 'h']) { const el = _asEl('asCrop_' + k); if (el && document.activeElement !== el) el.value = c[k]; }
+                const meta = _asEl('asCropMeta');
+                if (meta) meta.textContent = `${s.w}×${s.h} → ${c.w}×${c.h}`;
+            }
+            function _asRenderCropCanvas() {
+                const view = _asEl('asView'), s = _as.src;
+                view.innerHTML = `<div class="as-crop" id="asCropWrap" tabindex="0"><img src="${s.url}" alt="" draggable="false"><div class="as-crop-box" id="asCropBox">${['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].map(h => `<div class="as-crop-h" data-h="${h}" style="left:${h.includes('w') ? 0 : h.includes('e') ? 100 : 50}%;top:${h.includes('n') ? 0 : h.includes('s') ? 100 : 50}%;margin-left:${h.includes('w') ? 0 : h.includes('e') ? -14 : -7}px;margin-top:${h.includes('n') ? 0 : h.includes('s') ? -14 : -7}px"></div>`).join('')}</div></div><p class="as-meta" id="asCropMeta"></p>`;
+                if (!_as.crop) _asCropApplyAspect(); else _asCropDraw();
+                const wrap = _asEl('asCropWrap');
+                const MIN = 8;   // smallest box, in image pixels
+                const pt = e => { const r = wrap.getBoundingClientRect(); return [Math.min(s.w, Math.max(0, (e.clientX - r.left) * s.w / r.width)), Math.min(s.h, Math.max(0, (e.clientY - r.top) * s.h / r.height))]; };
+                let drag = null;
+                wrap.onpointerdown = e => {
+                    if (e.button !== 0) return;
+                    e.preventDefault(); wrap.focus({ preventScroll: true });
+                    wrap.setPointerCapture(e.pointerId);
+                    const [x, y] = pt(e), c = Object.assign({}, _as.crop || { x: 0, y: 0, w: s.w, h: s.h });
+                    const h = e.target.dataset && e.target.dataset.h;
+                    if (h) {
+                        // fixed edges stay put; the anchor is the opposite corner/edge
+                        drag = { mode: 'resize', h, c, ax: h.includes('w') ? c.x + c.w : c.x, ay: h.includes('n') ? c.y + c.h : c.y };
+                    } else if (e.target.id === 'asCropBox') drag = { mode: 'move', c, ox: x - c.x, oy: y - c.y };
+                    else drag = { mode: 'new', ax: x, ay: y, c };
+                };
+                wrap.onpointermove = e => {
+                    if (!drag) return;
+                    const [x, y] = pt(e), r = _asCropRatio(), d = drag;
+                    let c;
+                    if (d.mode === 'move') {
+                        c = { w: d.c.w, h: d.c.h, x: Math.round(Math.min(s.w - d.c.w, Math.max(0, x - d.ox))), y: Math.round(Math.min(s.h - d.c.h, Math.max(0, y - d.oy))) };
+                    } else {
+                        const h = d.mode === 'new' ? (x < d.ax ? 'w' : 'e') + (y < d.ay ? 'n' : 's') : d.h;
+                        const horiz = h.includes('e') || h.includes('w'), vert = h.includes('n') || h.includes('s');
+                        // x-span and y-span, either from the pointer or (for edge handles) the original box
+                        let x0 = d.c.x, x1 = d.c.x + d.c.w, y0 = d.c.y, y1 = d.c.y + d.c.h;
+                        if (d.mode === 'new') { x0 = Math.min(d.ax, x); x1 = Math.max(d.ax, x); y0 = Math.min(d.ay, y); y1 = Math.max(d.ay, y); }
+                        else {
+                            if (h.includes('w')) { x0 = Math.min(x, d.ax - MIN); x1 = d.ax; } if (h.includes('e')) { x0 = d.ax; x1 = Math.max(x, d.ax + MIN); }
+                            if (h.includes('n')) { y0 = Math.min(y, d.ay - MIN); y1 = d.ay; } if (h.includes('s')) { y0 = d.ay; y1 = Math.max(y, d.ay + MIN); }
+                        }
+                        x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(s.w, x1); y1 = Math.min(s.h, y1);
+                        let w = x1 - x0, hh = y1 - y0;
+                        if (r) {
+                            const ax = h.includes('w') ? x1 : x0, ay = h.includes('n') ? y1 : y0;
+                            // room available from the anchor, in the drag direction
+                            const roomW = h.includes('w') ? ax : s.w - ax, roomH = h.includes('n') ? ay : s.h - ay;
+                            if (horiz && !vert) { hh = w / r; }
+                            else if (vert && !horiz) { w = hh * r; }
+                            else if (w / hh > r) hh = w / r; else w = hh * r;
+                            if (horiz && vert) { if (w > roomW) { w = roomW; hh = w / r; } if (hh > roomH) { hh = roomH; w = hh * r; } }
+                            else {
+                                // edge handle: keep the perpendicular axis centred on the old box
+                                const maxW = horiz ? roomW : s.w, maxH = vert ? roomH : s.h;
+                                if (w > maxW) { w = maxW; hh = w / r; } if (hh > maxH) { hh = maxH; w = hh * r; }
+                            }
+                            w = Math.max(1, w); hh = Math.max(1, hh);
+                            if (horiz && vert) { x0 = h.includes('w') ? ax - w : ax; y0 = h.includes('n') ? ay - hh : ay; }
+                            else if (horiz) { x0 = h.includes('w') ? ax - w : ax; y0 = Math.min(s.h - hh, Math.max(0, d.c.y + d.c.h / 2 - hh / 2)); }
+                            else { y0 = h.includes('n') ? ay - hh : ay; x0 = Math.min(s.w - w, Math.max(0, d.c.x + d.c.w / 2 - w / 2)); }
+                        }
+                        c = { x: Math.round(x0), y: Math.round(y0), w: Math.max(1, Math.round(w)), h: Math.max(1, Math.round(hh)) };
+                        c.w = Math.min(c.w, s.w - c.x); c.h = Math.min(c.h, s.h - c.y);
+                        if (d.mode === 'new' && (c.w < 2 || c.h < 2)) return;   // a click, not a drag
+                    }
+                    _as.crop = c;
+                    _asCropDraw();
+                };
+                wrap.onpointerup = wrap.onpointercancel = () => { drag = null; };
+                wrap.onkeydown = e => {
+                    const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+                    if (e.key === 'Enter') { e.preventDefault(); if (!_asEl('asRun').disabled) aiStudioRun(); return; }
+                    if (!k) return;
+                    e.preventDefault();
+                    const c = Object.assign({}, _as.crop || { x: 0, y: 0, w: s.w, h: s.h }), n = e.shiftKey ? 10 : 1;
+                    c.x = Math.min(s.w - c.w, Math.max(0, c.x + k[0] * n)); c.y = Math.min(s.h - c.h, Math.max(0, c.y + k[1] * n));
+                    _as.crop = c; _asCropDraw();
+                };
+            }
+
             // ---- 3D photo preview ----
             function _asStartPreview() {
                 cancelAnimationFrame(_as.pxRaf);
@@ -8890,7 +10602,66 @@
                 const bar = _asEl('asProgBar');
                 bar.classList.toggle('indef', frac == null);
                 if (frac != null) bar.style.width = (frac * 100).toFixed(1) + '%';
-                if (msg != null) _asEl('asProgMsg').textContent = msg;
+                if (msg != null) _asEta.msg = msg;
+                _asEtaFeed(frac);
+                _asEtaRender();
+            }
+            // ---- time left ----
+            // Works off the progress fractions a running job reports, so every tool with a real progress bar gets
+            // an estimate. The speed is measured from the first report of a stage onwards (the first step is often a
+            // slow warm-up); until a second report arrives it is measured from the last status-only message.
+            // `tail` is how long the previous run of the same kind took after its first stage (decoding, encoding,
+            // smoothing…), remembered so the estimate covers the whole job and not only the steps.
+            const _asEta = { on: false, msg: '', key: '', tool: '', base: 0, t1: 0, f1: 0, last: null, rate: 0, end: 0, stages: 0, stageEnd: 0, tail: null, timer: 0 };
+            const _asEtaTails = () => { try { return JSON.parse(localStorage.getItem('aiStudioEtaTail') || '{}'); } catch (_) { return {}; } };
+            function _asEtaStart(tool, key) {
+                clearInterval(_asEta.timer);
+                const tail = _asEtaTails()[key];
+                Object.assign(_asEta, { on: true, key, tool, base: performance.now(), t1: 0, f1: 0, last: null, rate: 0, end: 0, stages: 0, stageEnd: 0, tail: tail > 0 ? tail : null });
+                _asEta.timer = setInterval(_asEtaRender, 1000);
+            }
+            // ok: the job finished, so remember how long it ran after its first stage
+            function _asEtaStop(ok) {
+                if (ok && _asEta.on && _asEta.stageEnd) {
+                    const tails = _asEtaTails();
+                    tails[_asEta.key] = Math.round(performance.now() - _asEta.stageEnd);
+                    localStorage.setItem('aiStudioEtaTail', JSON.stringify(tails));
+                }
+                clearInterval(_asEta.timer);
+                _asEta.on = false; _asEta.end = 0;
+            }
+            function _asEtaFeed(frac) {
+                const e = _asEta;
+                if (!e.on) return;
+                const now = performance.now();
+                if (frac == null || frac <= 0 || frac >= 1 || (e.last != null && frac < e.last)) {   // between stages
+                    if (e.last != null && e.stages === 1 && !e.stageEnd) e.stageEnd = now;
+                    e.base = now; e.last = null; e.end = 0;
+                    if (frac == null || frac <= 0 || frac >= 1) return;
+                }
+                if (e.last == null) { e.stages++; e.t1 = now; e.f1 = frac; e.rate = (now - e.base) / frac; }
+                else if (frac > e.f1) e.rate = (now - e.t1) / (frac - e.f1);
+                e.last = frac;
+                e.end = now + e.rate * (1 - frac) + (e.stages === 1 && e.tail ? e.tail : 0);
+            }
+            function _asEtaText(ms) {
+                const s = Math.round(ms / 1000);
+                if (s < 5) return 'a few seconds left';
+                if (s < 60) return `about ${s < 20 ? s : Math.round(s / 5) * 5} s left`;
+                if (s < 600) { const r = Math.round(s / 10) * 10; return `about ${Math.floor(r / 60)} min${r % 60 ? ` ${r % 60} s` : ''} left`; }
+                if (s < 3600) return `about ${Math.round(s / 60)} min left`;
+                const m = Math.round(s / 60);
+                return `about ${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''} left`;
+            }
+            function _asEtaRender() {
+                const e = _asEta;
+                let text = e.msg;
+                if (e.on && e.end) {
+                    text += ' · ' + _asEtaText(e.end - performance.now());
+                    // first video on this setting: only the steps can be timed so far
+                    if (e.tool === 'animate' && e.stages === 1 && !e.tail) text += ', then decoding';
+                }
+                _asEl('asProgMsg').textContent = text;
             }
             async function _asCanvasBlob(c, type = 'image/png', q) {
                 if (c.convertToBlob) return c.convertToBlob({ type, quality: q });
@@ -8913,17 +10684,17 @@
                 const ctrl = new AbortController();
                 _as.abort = ctrl; _as.busy = true; _asUpdateRun();
                 const started = performance.now();
+                _asEtaStart(t, t === 'animate' ? `animate:${_asOpt('asAdSmooth', 2)}` : t);
                 _asProgress(null, 'Starting…');
                 const status = msg => _asProgress(null, msg);
                 try {
                     if (t === 'create') {
-                        const m = _asOpt('asModel', 'turbo');
-                        const [w, h] = String(_asOpt('asSize' + m, m === 'turbo' ? '512x512' : '512x768')).split('x').map(Number);
+                        const list = _as.sdList || [], m = list.find(x => x.id === _asOpt('asSdModel', '')) || list[0];
                         const useSrc = _asOpt('asUseSrc', false) && s && s.kind === 'image';
-                        const res = await AiStudio.generate({
-                            model: m, prompt: _asEl('asPrompt').value.trim(), negative: _asEl('asNeg') ? _asEl('asNeg').value.trim() : '',
-                            steps: +_asOpt('asSteps' + m, AiStudio.SD[m].steps), cfg: +_asOpt('asCfg', 7), sampler: _asOpt('asSampler', 'dpmpp_2m_karras'),
-                            seed: +_asEl('asSeed').value, width: w, height: h, init: useSrc ? s.bitmap : null, strength: +_asOpt('asI2i', m === 'turbo' ? 0.5 : 0.6),
+                        const res = await AiStudio.generateLocal({
+                            id: m.id, prompt: _asEl('asPrompt').value.trim(), negative: _asEl('asNeg') ? _asEl('asNeg').value.trim() : '',
+                            steps: +_asOpt('asSdSteps', 20), cfg: +_asOpt('asCfg', 7), sampler: _asOpt('asSampler', 'dpmpp_2m_karras'),
+                            seed: +_asEl('asSeed').value, init: useSrc ? s.bitmap : null, strength: +_asOpt('asI2i', 0.6),
                             signal: ctrl.signal, onProgress: (d, n, msg) => _asProgress(n ? d / n : null, msg),
                         });
                         _as.lastSeed = res.seed;
@@ -8931,6 +10702,21 @@
                         r.prompt = _asEl('asPrompt').value.trim();
                         _as.gallery.unshift(r);
                         if (_as.gallery.length > 24) _as.gallery.length = 24;
+                    } else if (t === 'animate') {
+                        const useSrc = _asOpt('asAdUseSrc', false) && s && s.kind === 'image';
+                        const res = await AiStudio.animate({
+                            prompt: _asEl('asAdPrompt').value.trim(), negative: _asEl('asAdNeg') ? _asEl('asAdNeg').value.trim() : '',
+                            steps: +_asOpt('asAdSteps', (_as.adSt && _as.adSt.steps) || 4), seed: +_asEl('asAdSeed').value, smooth: +_asOpt('asAdSmooth', 2),
+                            init: useSrc ? s.bitmap : null, strength: +_asOpt('asAdStrength', 0.75), lowMemory: !!_asOpt('asAdLowMem', false),
+                            signal: ctrl.signal, onProgress: (f, msg) => _asProgress(f, msg),
+                        });
+                        _as.lastAdSeed = res.seed;
+                        await _asSetResult('video', res);
+                    } else if (t === 'crop') {
+                        const c = _as.crop || { x: 0, y: 0, w: s.w, h: s.h };
+                        const out = new OffscreenCanvas(c.w, c.h);
+                        out.getContext('2d').drawImage(s.bitmap, c.x, c.y, c.w, c.h, 0, 0, c.w, c.h);
+                        await _asSetResult('image', { canvas: out });
                     } else if (t === 'upscale') {
                         status('Loading the upscaler…');
                         const c = await AiStudio.upscale(s.bitmap, { model: _asOpt('asUpModel', 'upav3'), scale: +_asOpt('asScale', 2), signal: ctrl.signal, onProgress: f => _asProgress(f, `Upscaling… ${Math.round(f * 100)}%`) });
@@ -8966,9 +10752,19 @@
                     }
                     const secs = ((performance.now() - started) / 1000).toFixed(1);
                     _asProgress(1, `Done in ${secs} s`);
+                    _asEtaStop(true);
                 } catch (e) {
+                    _asEtaStop(false);
                     if (e.name === 'AbortError' || /cancel|stopped/i.test(e.message)) _asProgress(0, 'Cancelled');
-                    else { console.error('[AiStudio]', e); _asProgress(0, 'Failed'); showNotify('That didn’t work', { message: e.message || String(e), type: 'error' }); }
+                    else {
+                        console.error('[AiStudio]', e);
+                        _asProgress(0, 'Failed');
+                        const lost = /device is lost|Device\] is lost|mapAsync|Failed to download data from buffer/i.test(e.message || '');
+                        if (lost) AiStudio.stopAll();   // a lost GPU device poisons the loaded sessions
+                        showNotify(lost ? 'The GPU stopped the job' : 'That didn’t work', { type: 'error', message: lost
+                            ? 'The graphics driver reset the GPU because a single step ran too long. Try a smaller image size, or a lighter model.'
+                            : (e.message || String(e)) });
+                    }
                 } finally {
                     _as.busy = false; _as.abort = null;
                     _asRenderStage();
@@ -9058,7 +10854,7 @@
                     await updateStorageInfo();
                     showNotify('Original replaced', { type: 'success' });
                 } else {
-                    const tags = [...new Set([...(s && _as.tool !== 'create' ? s.tags || [] : []), tag])];
+                    const tags = [...new Set([...(s && _as.tool !== 'create' && _as.tool !== 'animate' ? s.tags || [] : []), tag])];
                     const before = db.images.length;
                     const ok = await db.addImage(dataUrl, r.w, r.h, undefined, tags, sha256, phash, r.kind);
                     if (!ok) return;
@@ -10923,6 +12719,145 @@
                 if (dupVideoState.deleted && currentView === 'gallery') renderGallery();
             }
 
+            // --- Choppy video repair ---
+            // Videos imported by the old real-time converter lost frames (background tab, busy page).
+            // Find them by their frame timing and rebuild them at an even 30 fps with RIFE.
+            const choppyState = { abort: null, list: [], slow: [], fixed: 0 };
+            const CHOPPY_MIN_FPS = 18, CHOPPY_MAX_GAP = 0.2;   // seconds
+            const SMOOTH_BELOW_FPS = 27;   // steady but low-fps clips that can optionally be lifted to 30
+            function _choppyUI(msg, pct, sub, buttons) {
+                if (msg != null) document.getElementById('choppyMsg').textContent = msg;
+                if (pct != null) document.getElementById('choppyBar').style.width = Math.round(pct * 100) + '%';
+                if (sub != null) document.getElementById('choppySub').textContent = sub;
+                if (buttons != null) document.getElementById('choppyButtons').innerHTML = buttons;
+            }
+            async function fixChoppyVideos() {
+                const st = choppyState;
+                if (st.abort) st.abort.abort();
+                const ctrl = st.abort = new AbortController();
+                st.list = []; st.slow = []; st.fixed = 0;
+                document.getElementById('choppyModal').classList.add('active');
+                const vids = db.images.filter(m => m.type === 'video');
+                _choppyUI('Checking for dropped and frozen frames…', 0, '', `<button onclick="closeChoppyVideos()">Cancel</button>`);
+                for (let i = 0; i < vids.length; i++) {
+                    if (ctrl.signal.aborted) return;
+                    try {
+                        const full = await db.storage.getImage(vids[i].id);
+                        if (!full || !full.data || !full.data.startsWith('data:video/webm')) continue;
+                        const blob = await (await fetch(full.data)).blob();
+                        const tm = AiStudio.videoTiming(await blob.arrayBuffer());
+                        if (tm.frames < 2) continue;
+                        // Timestamps alone miss the worst case: frames recorded at an even rate that just
+                        // repeat a frozen picture. So decode (small) and time the frames that actually change.
+                        let mo = null;
+                        try { mo = await AiStudio.videoMotion(blob, { signal: ctrl.signal }); }
+                        catch (e) { if (e.name === 'AbortError') return; console.warn('[choppy] could not decode video', vids[i].id, e); }
+                        const moving = mo && mo.changed >= Math.max(4, mo.frames * 0.1);   // a still clip isn't choppy
+                        const fps = moving ? mo.fps : tm.fps, maxGap = moving ? Math.max(tm.maxGap, mo.maxGap) : tm.maxGap;
+                        const stalled = moving && mo.stalls >= 2 && mo.stallTime >= tm.duration * 0.03;
+                        const entry = { id: vids[i].id, ...tm, fps, maxGap, frozen: moving ? mo.stallTime : 0 };
+                        if (tm.fps < CHOPPY_MIN_FPS || tm.maxGap > CHOPPY_MAX_GAP || (moving && fps < CHOPPY_MIN_FPS) || stalled) st.list.push(entry);
+                        else if (fps < SMOOTH_BELOW_FPS) st.slow.push(entry);
+                    } catch (e) { console.warn('[choppy] could not read video', vids[i].id, e); }
+                    _choppyUI(`Checking for dropped and frozen frames… ${i + 1} / ${vids.length}`, (i + 1) / vids.length);
+                }
+                if (ctrl.signal.aborted) return;
+                if (!st.list.length && !st.slow.length) {
+                    _choppyUI(vids.length ? `All ${vids.length} videos play smoothly — nothing to fix.` : 'No videos in your library.', 1, '', `<button onclick="closeChoppyVideos()">Close</button>`);
+                    return;
+                }
+                const sum = l => Math.round(l.reduce((n, v) => n + v.duration, 0));
+                const avg = l => l.reduce((n, v) => n + v.fps, 0) / l.length;
+                let msg;
+                if (st.list.length) {
+                    const worst = st.list.reduce((a, b) => (b.fps < a.fps ? b : a));
+                    msg = `${st.list.length} of ${vids.length} videos have dropped or frozen frames (worst: ${worst.fps.toFixed(1)} fps of real motion).`;
+                } else msg = `No videos have dropped or frozen frames.`;
+                document.getElementById('choppyMsg').innerHTML = '';
+                document.getElementById('choppyMsg').textContent = msg;
+                const opt = st.slow.length ? `<label style="display:flex;gap:8px;align-items:flex-start;justify-content:center;margin:10px 0 0;cursor:pointer;font-size:0.9em;">
+                        <input type="checkbox" id="choppyInclSlow" ${st.list.length ? '' : 'checked'} onchange="_choppyUpdateRun()" style="margin-top:3px;">
+                        <span>Also smooth ${st.slow.length} steady but slow videos (about ${avg(st.slow).toFixed(0)} fps) up to 30 fps — ${sum(st.slow)} s more video</span></label>` : '';
+                document.getElementById('choppyMsg').insertAdjacentHTML('beforeend', opt);
+                _choppyUI(null, 1,
+                    `Videos are rebuilt at 30 fps by inventing the in-between frames, and replace the originals — rating, battles and tags are kept. ` +
+                    `This runs on the CPU and takes roughly 30–40× the video’s length. Gaps longer than about half a second become a smooth morph, not real motion.`);
+                _choppyUpdateRun();
+            }
+            function _choppyQueue() {
+                const st = choppyState, box = document.getElementById('choppyInclSlow');
+                return box && box.checked ? st.list.concat(st.slow) : st.list;
+            }
+            function _choppyUpdateRun() {
+                const q = _choppyQueue(), secs = Math.round(q.reduce((n, v) => n + v.duration, 0));
+                _choppyUI(null, null, null, (q.length ? `<button onclick="runChoppyRepair()">Repair ${q.length} video${q.length > 1 ? 's' : ''} (${secs} s)</button>` : '') +
+                    `<button onclick="closeChoppyVideos()">Cancel</button>`);
+            }
+            async function runChoppyRepair() {
+                const st = choppyState, ctrl = st.abort, list = _choppyQueue();
+                if (!ctrl || ctrl.signal.aborted || !list.length) return;
+                _choppyUI('Starting…', 0, '', `<button onclick="closeChoppyVideos()">Stop</button>`);
+                try {
+                    if (!(await AiStudio.modelStatus('rife')).ready) {
+                        _choppyUI('Downloading the frame interpolator (~21 MB)…', 0);
+                        await AiStudio.download('rife', (got, total) => total && _choppyUI(null, got / total));
+                    }
+                    const totalSecs = list.reduce((n, v) => n + v.duration, 0) || 1;
+                    let doneSecs = 0, failed = 0;
+                    const started = performance.now();
+                    for (let i = 0; i < list.length; i++) {
+                        if (ctrl.signal.aborted) break;
+                        const v = list[i], meta = db.getImageById(v.id);
+                        if (!meta) continue;
+                        try {
+                            const full = await db.storage.getImage(v.id);
+                            const blob = await (await fetch(full.data)).blob();
+                            const res = await AiStudio.repairVideo(blob, { fps: 30, signal: ctrl.signal, onProgress: f => {
+                                const all = (doneSecs + f * v.duration) / totalSecs, el = (performance.now() - started) / 1000;
+                                const left = all > 0.02 ? Math.round(el / all - el) : null;
+                                _choppyUI(`Repairing video ${i + 1} of ${list.length} (${v.fps.toFixed(1)} fps of motion → 30 fps)…`, all,
+                                    left != null ? `About ${left > 90 ? Math.round(left / 60) + ' min' : left + ' s'} left` : '');
+                            } });
+                            if (ctrl.signal.aborted) break;
+                            const dataUrl = await new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = bad; r.readAsDataURL(res.blob); });
+                            const sha256 = await computeImageHash(dataUrl);
+                            Object.assign(full, { data: dataUrl, width: res.width, height: res.height, sha256, dataSize: dataUrl.length });
+                            await db.storage.updateImage(full);
+                            Object.assign(meta, { width: res.width, height: res.height, sha256, dataSize: dataUrl.length });
+                            if (db._dataCache) db._dataCache.delete(meta.id);
+                            Thumbs.forget(meta.id);
+                            _evictVideoBlobCache(meta.id);
+                            st.fixed++;
+                        } catch (e) {
+                            if (e.name === 'AbortError') break;
+                            console.error('[choppy] repair failed', v.id, e);
+                            failed++;
+                        }
+                        doneSecs += v.duration;
+                    }
+                    await updateStorageInfo();
+                    const stopped = ctrl.signal.aborted;
+                    if (stopped) return;   // closeChoppyVideos already tidied up
+                    _choppyUI(`Repaired ${st.fixed} of ${list.length} videos.` + (failed ? ` ${failed} failed (see console).` : ''), 1, '',
+                        `<button onclick="closeChoppyVideos()">Close</button>`);
+                } catch (e) {
+                    if (e.name === 'AbortError') return;
+                    console.error('[choppy]', e);
+                    _choppyUI('That didn’t work: ' + (e.message || e), null, '', `<button onclick="closeChoppyVideos()">Close</button>`);
+                }
+            }
+            function closeChoppyVideos() {
+                const st = choppyState;
+                if (st.abort) { st.abort.abort(); st.abort = null; }
+                document.getElementById('choppyModal').classList.remove('active');
+                if (st.fixed) {
+                    showNotify(`Repaired ${st.fixed} video${st.fixed > 1 ? 's' : ''}`, { type: 'success' });
+                    st.fixed = 0;
+                    if (currentView === 'gallery') renderGallery();
+                    else if (currentView === 'battle') renderBattle();
+                }
+            }
+
             // --- Duplicate Review Modal ---
 
             function showDuplicateReviewModal(duplicates, allNewImages) {
@@ -11546,9 +13481,12 @@
                 const el0 = document.getElementById('battleImg0');
                 const bg1 = document.getElementById('battleBg1');
                 const el1 = document.getElementById('battleImg1');
-                setMediaSrc(bg0, data0, pair[0].id);
+                // A video's backdrop would be a second decoder running a 36px blur on every
+                // frame; LetterboxBlur paints a blurred still behind it instead.
+                const isVid0 = data0 && data0.startsWith('data:video/'), isVid1 = data1 && data1.startsWith('data:video/');
+                if (isVid0) bg0?.remove(); else setMediaSrc(bg0, data0, pair[0].id);
                 setMediaSrc(el0, data0, pair[0].id);
-                setMediaSrc(bg1, data1, pair[1].id);
+                if (isVid1) bg1?.remove(); else setMediaSrc(bg1, data1, pair[1].id);
                 setMediaSrc(el1, data1, pair[1].id);
             }
 
@@ -13645,6 +15583,7 @@
                 const statsEl = document.getElementById('imagePreviewStats');
 
                 const imgEl = document.getElementById('imagePreviewImg');
+                document.getElementById('imagePreviewCrop').classList.toggle('hidden', img.type === 'video');
 
                 // Load image data asynchronously
                 db.getImageData(img.id).then(data => {
